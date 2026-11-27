@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en-IN" data-theme="dark">
 <head>
-  <meta name="google-site-verification" content="Re0-Oe4D_R1qT1vgPnDTB7STcd1VEFvW5SM1_eodgn8" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0B0B0D" />
@@ -405,6 +404,137 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 }
 .scrim{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);display:none}
 .scrim.on{display:block;animation:fadeIn .25s both}
+
+/* ============================== auth ============================== */
+#authRoot{display:block}
+body.authed #authRoot{display:none}
+body:not(.authed) .app{display:none}
+body:not(.authed){background-attachment:scroll}
+.sidebar{overflow-y:auto;overflow-x:hidden}
+.sidebar::-webkit-scrollbar{width:0}
+
+.auth{min-height:100vh;display:grid;grid-template-columns:1.02fr .98fr}
+.auth-aside{position:relative;overflow:hidden;padding:44px 44px 36px;display:flex;flex-direction:column;
+  border-right:1px solid rgb(var(--line) / .07);
+  background:
+    radial-gradient(620px 440px at 16% 6%,rgba(255,140,50,.20),transparent 62%),
+    radial-gradient(540px 400px at 92% 98%,rgba(76,141,255,.13),transparent 60%),
+    rgb(var(--surface))}
+.auth-aside .brand{margin-bottom:0}
+.auth-aside h1{font-size:31px;line-height:1.16;letter-spacing:-.022em;margin:26px 0 0;font-weight:600;max-width:22ch}
+.auth-aside .lead{font-size:12.5px;color:rgb(var(--muted));line-height:1.8;margin:14px 0 0;max-width:42ch}
+.brand-name,.brand-sub{display:block}
+.auth-deco{position:absolute;right:-96px;bottom:11%;width:300px;height:300px;pointer-events:none;opacity:.55}
+.auth-deco svg{width:100%;height:100%}
+.auth-points{display:flex;flex-direction:column;gap:15px;margin-top:26px;padding:20px 18px;border-radius:20px;
+  border:1px solid rgb(var(--line) / .07);background:rgb(var(--line) / .03);backdrop-filter:blur(6px);
+  box-shadow:0 24px 60px -40px rgba(0,0,0,.9)}
+.auth-point{display:flex;gap:12px;align-items:flex-start}
+.auth-point .pi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:rgb(var(--line) / .06);border:1px solid rgb(var(--line) / .09);color:rgb(var(--accent))}
+.auth-point h4{font-size:12px;font-weight:600;margin:1px 0 0}
+.auth-point p{font-size:11px;color:rgb(var(--muted));margin:3px 0 0;line-height:1.65}
+.auth-stats{display:flex;gap:26px;margin-top:auto;padding-top:22px;border-top:1px solid rgb(var(--line) / .08)}
+.auth-stats b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.auth-stats span{display:block;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:rgb(var(--muted));margin-top:3px}
+
+.auth-main{display:flex;align-items:center;justify-content:center;padding:44px 26px;background:rgb(var(--bg))}
+.auth-card{width:100%;max-width:432px;animation:fadeUp .5s cubic-bezier(.16,1,.3,1) both}
+.auth-brand-mobile{display:none;align-items:center;gap:11px;margin-bottom:22px}
+.auth-card h2{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0}
+.auth-card .sub{font-size:11.5px;color:rgb(var(--muted));margin:7px 0 22px;line-height:1.7}
+.auth-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:rgb(var(--accent));background:rgba(255,140,50,.1);border:1px solid rgba(255,140,50,.24);
+  border-radius:99px;padding:4px 9px;margin-bottom:13px}
+.auth-form{display:flex;flex-direction:column;gap:13px}
+.auth-field{display:flex;flex-direction:column}
+.auth-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px}
+.auth-check{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:rgb(var(--muted));cursor:pointer;user-select:none}
+.auth-check input{width:14px;height:14px;accent-color:#FF8C32;cursor:pointer}
+.auth-link{font-size:11px;font-weight:600;color:rgb(var(--accent));text-decoration:none;cursor:pointer}
+.auth-link:hover{text-decoration:underline}
+.auth-switch{font-size:11.5px;color:rgb(var(--muted));text-align:center;margin:18px 0 0}
+.auth-switch b,.auth-switch a{color:rgb(var(--accent));font-weight:600;cursor:pointer;text-decoration:none}
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:44px}
+.pw-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:8px;
+  display:grid;place-items:center;color:rgb(var(--muted));border:0;background:transparent;cursor:pointer;transition:.2s}
+.pw-eye:hover{background:rgb(var(--line) / .08);color:rgb(var(--ink))}
+.pw-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.pw-checks{display:flex;flex-wrap:wrap;gap:9px}
+.pw-check{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;color:rgb(var(--muted));transition:color .2s}
+.pw-check.ok{color:var(--cyan)}
+.strength{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:9px;width:100%}
+.strength i{height:4px;border-radius:99px;background:rgb(var(--line) / .12);transition:background .3s}
+.strength[data-score="1"] i:nth-child(1){background:var(--danger)}
+.strength[data-score="2"] i:nth-child(-n+2){background:var(--amber)}
+.strength[data-score="3"] i:nth-child(-n+3){background:var(--gold)}
+.strength[data-score="4"] i:nth-child(-n+4){background:var(--cyan)}
+.strength-label{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--muted))}
+
+.chip-radio{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip-radio label{display:flex;gap:8px;align-items:center;border:1px solid rgb(var(--line) / .1);border-radius:11px;
+  padding:9px 11px;font-size:11px;cursor:pointer;background:rgb(var(--surface) / .5);color:rgb(var(--muted));transition:.2s}
+.chip-radio label:hover{border-color:rgba(255,140,50,.35);color:rgb(var(--ink))}
+.chip-radio label.on{border-color:rgba(255,140,50,.55);background:rgba(255,140,50,.1);color:rgb(var(--accent))}
+.chip-radio label.dis{opacity:.45;cursor:not-allowed}
+.chip-radio input{display:none}
+.chip-radio .tick{margin-left:auto;opacity:0;transition:.2s}
+.chip-radio label.on .tick{opacity:1}
+
+.otp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.otp-grid input{width:100%;height:52px;text-align:center;font-size:18px;font-weight:600;border-radius:12px;padding:0;
+  border:1px solid rgb(var(--line) / .12);background:rgb(var(--surface) / .8);color:rgb(var(--ink));outline:none;
+  font-variant-numeric:tabular-nums;transition:.18s}
+.otp-grid input:focus{border-color:rgba(255,140,50,.7);box-shadow:0 0 0 4px rgba(255,140,50,.12);background:rgb(var(--surface))}
+.otp-grid input.filled{border-color:rgba(255,140,50,.4);background:rgba(255,140,50,.07)}
+.otp-grid.error input{border-color:rgba(239,90,76,.6);animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.demo-otp{display:flex;gap:10px;align-items:flex-start;border:1px dashed rgba(255,181,71,.45);border-radius:13px;
+  padding:12px 13px;background:rgba(255,181,71,.06)}
+.demo-otp .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:19px;font-weight:700;letter-spacing:.3em;
+  color:var(--amber);font-variant-numeric:tabular-nums}
+.demo-otp p{font-size:10px;line-height:1.65;color:rgb(var(--muted));margin:0}
+.demo-otp .eyebrow{color:var(--amber);opacity:.9}
+.copy-code{margin-left:auto;flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  border:1px solid rgba(255,181,71,.3);background:rgba(255,181,71,.1);color:var(--amber);cursor:pointer}
+.copy-code:hover{background:rgba(255,181,71,.2)}
+.otp-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10.5px;color:rgb(var(--muted))}
+.auth-note{display:flex;gap:8px;align-items:flex-start;font-size:10px;line-height:1.7;color:rgb(var(--muted));
+  border:1px solid rgb(var(--line) / .08);border-radius:12px;padding:10px 12px;background:rgb(var(--line) / .03)}
+.auth-foot{font-size:10px;color:rgb(var(--muted)/.75);text-align:center;margin:22px 0 0;line-height:1.7}
+.btn-block{width:100%;justify-content:center}
+.btn.loading{pointer-events:none;opacity:.75}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:980px){
+  .auth{grid-template-columns:1fr}
+  .auth-aside{display:none}
+  .auth-brand-mobile{display:flex}
+  .auth-main{padding:30px 20px 44px;align-items:flex-start}
+  .auth-card{max-width:470px;margin:0 auto}
+  .auth .brand-mark{width:36px;height:36px;border-radius:12px}
+}
+
+/* ============================== account box ============================== */
+.account-box{margin-top:14px;border:1px solid rgb(var(--line) / .08);border-radius:14px;padding:9px 10px;
+  display:flex;align-items:center;gap:9px;background:rgb(var(--line) / .03);transition:.2s}
+.account-box:hover{background:rgb(var(--line) / .06)}
+.account-box .av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;
+  font-size:11px;font-weight:700;color:#1A0F04;background:linear-gradient(135deg,#FFA14F,#FF8C32)}
+.account-box .nm{font-size:11.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-box .id{font-size:9.5px;color:rgb(var(--muted));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-box .out{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  border:1px solid rgb(var(--line) / .1);background:transparent;color:rgb(var(--muted));cursor:pointer;transition:.2s}
+.account-box .out:hover{border-color:rgba(239,90,76,.45);color:var(--danger);background:rgba(239,90,76,.1)}
+.acct-badge{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:600;letter-spacing:.04em;
+  border-radius:99px;padding:3px 8px;border:1px solid rgb(var(--line) / .12);color:rgb(var(--muted))}
+.acct-badge.ok{border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.08);color:var(--cyan)}
+.acct-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11.5px;
+  border:1px solid rgb(var(--line) / .08);border-radius:11px;padding:10px 12px}
+.acct-row .k{color:rgb(var(--muted));display:flex;align-items:center;gap:7px}
+.acct-row .v{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+
 </style>
 </head>
 <body>
@@ -418,6 +548,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
       </span>
     </a>
     <nav class="nav" id="nav"></nav>
+    <div id="accountBox"></div>
     <div id="sideCard"></div>
     <p class="side-note">SmartSpend AI v1.0 · B.Tech CSE (AI/ML) project<br />Data stored in your browser (localStorage)</p>
   </aside>
@@ -441,6 +572,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
     <footer class="foot">SmartSpend AI · AI-powered expense tracking &amp; savings assistant · single-file build (HTML + CSS + JS)</footer>
   </div>
 </div>
+<div id="authRoot"></div>
 <div class="toasts" id="toasts"></div>
 <div id="modalRoot"></div>
 <style>
@@ -462,26 +594,36 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 }
 </style>
 <script>
-const ICONS = {"layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","list-ordered":"<path d=\"M10 12h11\"/><path d=\"M10 18h11\"/><path d=\"M10 6h11\"/><path d=\"M4 10h2\"/><path d=\"M4 6h1v4\"/><path d=\"M6 18H4c0-1 2-2 2-3s-1-1.5-2-1\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","piggy-bank":"<path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\"/><path d=\"M2 9v1c0 1.1.9 2 2 2h1\"/><path d=\"M16 11h.01\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>","receipt":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 17.5v-11\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","arrow-down-right":"<path d=\"m7 7 10 10\"/><path d=\"M17 7v10H7\"/>","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","shopping-bag":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","clapperboard":"<path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\"/><path d=\"m6.2 5.3 3.1 3.9\"/><path d=\"m12.4 3.4 3.1 4\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>","heart-pulse":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/><path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","receipt-text":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/>","shapes":"<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>","database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","filter":"<polygon points=\"22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 18V6\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","coins":"<circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/><path d=\"M7 6h1v4\"/><path d=\"m16.71 13.88.7.71-2.82 2.82\"/>","calendar-clock":"<path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M16 2v4\"/><path d=\"M8 2v4\"/><path d=\"M3 10h5\"/><path d=\"M17.5 17.5 16 16.3V14\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","arrow-up-down":"<path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>"};/* =====================================================================
+const ICONS = {"layout-dashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","circle-plus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","list-ordered":"<path d=\"M10 12h11\"/><path d=\"M10 18h11\"/><path d=\"M10 6h11\"/><path d=\"M4 10h2\"/><path d=\"M4 6h1v4\"/><path d=\"M6 18H4c0-1 2-2 2-3s-1-1.5-2-1\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","piggy-bank":"<path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\"/><path d=\"M2 9v1c0 1.1.9 2 2 2h1\"/><path d=\"M16 11h.01\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>","receipt":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 17.5v-11\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","calendar-days":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","arrow-down-right":"<path d=\"m7 7 10 10\"/><path d=\"M17 7v10H7\"/>","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","shopping-bag":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","clapperboard":"<path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\"/><path d=\"m6.2 5.3 3.1 3.9\"/><path d=\"m12.4 3.4 3.1 4\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>","heart-pulse":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/><path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","receipt-text":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/>","shapes":"<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>","database":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","filter":"<polygon points=\"22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 18V6\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","coins":"<circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/><path d=\"M7 6h1v4\"/><path d=\"m16.71 13.88.7.71-2.82 2.82\"/>","calendar-clock":"<path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M16 2v4\"/><path d=\"M8 2v4\"/><path d=\"M3 10h5\"/><path d=\"M17.5 17.5 16 16.3V14\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>","arrow-up-down":"<path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/>","chart-pie":"<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\"/><path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\"/>"};
+Object.assign(ICONS, {"lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "log-in": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><polyline points=\"10 17 15 12 10 7\"/><line x1=\"15\" x2=\"3\" y1=\"12\" y2=\"12\"/>", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "mailbox": "<path d=\"M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8Z\"/><polyline points=\"15,9 18,9 18,11\"/><path d=\"M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2\"/><line x1=\"6\" x2=\"7\" y1=\"10\" y2=\"10\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "dot": "<circle cx=\"12.1\" cy=\"12.1\" r=\"1\"/>", "log-out": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>"});
+/* =====================================================================
    SmartSpend AI — standalone build
    Vanilla JS · no dependencies · data persisted in localStorage
    Sections: storage → utils → analytics → AI engine → charts → views
    ===================================================================== */
 
 /* ------------------------------------------------------------ storage */
-const LS_KEY = 'smartspend-ai-v1';
+const LS_KEY = 'smartspend-ai-v1';                 // pre-auth data key (migrated on first sign-in)
+const THEME_KEY = 'smartspend-theme';               // last used theme, survives the auth gate
+const dataKey = (uid) => `${LS_KEY}:u:${uid}`;      // one data bucket per account
+
 const Storage = (() => {
-  let memory = null, ok = true;
+  const memory = {};
+  let ok = true;
   try { localStorage.setItem('__sp', '1'); localStorage.removeItem('__sp'); } catch (e) { ok = false; }
   return {
     available: ok,
-    read() {
-      try { const raw = ok ? localStorage.getItem(LS_KEY) : memory; return raw ? JSON.parse(raw) : null; }
+    read(key) {
+      try { const raw = ok ? localStorage.getItem(key) : (Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : null); return raw ? JSON.parse(raw) : null; }
       catch (e) { return null; }
     },
-    write(value) {
+    write(key, value) {
       const raw = JSON.stringify(value);
-      try { if (ok) localStorage.setItem(LS_KEY, raw); else memory = raw; } catch (e) { memory = raw; }
+      try { if (ok) localStorage.setItem(key, raw); else memory[key] = raw; } catch (e) { memory[key] = raw; }
+    },
+    remove(key) {
+      try { if (ok) localStorage.removeItem(key); } catch (e) { /* ignore */ }
+      delete memory[key];
     },
   };
 })();
@@ -532,7 +674,7 @@ const NAV = [
 
 /* --------------------------------------------------------------- state */
 const DEFAULT_PROFILE = { name:'Student', income:null, budget:20000, savingsTarget:5000, currency:'INR' };
-let state = { profile:{ ...DEFAULT_PROFILE }, expenses:[], theme:'dark', seeded:false };
+let state = { uid:null, profile:{ ...DEFAULT_PROFILE }, expenses:[], theme:'dark', seeded:false };
 const ui = {
   search:'', category:'All', period:'all', sort:'date-desc', page:1,
   month:'',             // '' = current month
@@ -548,19 +690,51 @@ const ui = {
   cut:15,
 };
 
-function save() { Storage.write({ profile:state.profile, expenses:state.expenses, theme:state.theme, seeded:state.seeded }); }
-function boot() {
-  const saved = Storage.read();
+function save() {
+  if (!state.uid) return;
+  Storage.write(dataKey(state.uid), {
+    profile: state.profile, expenses: state.expenses, theme: state.theme, seeded: state.seeded,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+/* Wipe every in-memory trace of the previous account (used on sign-out / switch). */
+function resetState() {
+  state.uid = null;
+  state.profile = { ...DEFAULT_PROFILE };
+  state.expenses = [];
+  state.seeded = false;
+  state.theme = state.theme || 'dark';
+  ui.search = ''; ui.category = 'All'; ui.period = 'all'; ui.sort = 'date-desc'; ui.page = 1;
+  ui.month = ''; ui.chat = []; ui.summaryText = null; ui.plan = null; ui.planBudget = ''; ui.planForm = null;
+  ui.form = { name:'', amount:'', category:'Food', date:todayISO(), description:'' };
+  ui.formErrors = {};
+}
+
+/* Load (or create) the data bucket that belongs to the signed-in account. */
+function loadUserData(user) {
+  resetState();
+  state.uid = user.id;
+  const saved = Storage.read(dataKey(user.id));
   if (saved && saved.profile && Array.isArray(saved.expenses)) {
     state.profile = { ...DEFAULT_PROFILE, ...saved.profile };
     state.expenses = saved.expenses;
     state.theme = saved.theme || 'dark';
     state.seeded = !!saved.seeded;
   } else {
-    // first ever visit → load the demo profile + dataset so the app is immediately explorable
-    state.profile = { name:'Aarav Sharma', income:25000, budget:22000, savingsTarget:4000, currency:'INR' };
-    state.expenses = demoExpenses(3);
-    state.seeded = true;
+    const legacy = Storage.read(LS_KEY);
+    if (legacy && Array.isArray(legacy.expenses) && legacy.expenses.length) {
+      // first account on a device that already used the pre-login build → adopt its records
+      state.expenses = legacy.expenses;
+      state.profile = { ...DEFAULT_PROFILE, ...legacy.profile, name: user.name || (legacy.profile && legacy.profile.name) || DEFAULT_PROFILE.name };
+      state.theme = legacy.theme || 'dark';
+      state.seeded = true;
+      Storage.remove(LS_KEY);
+    } else {
+      state.profile = { name: user.name || DEFAULT_PROFILE.name, income: null, budget: 22000, savingsTarget: 4000, currency: 'INR' };
+      state.expenses = demoExpenses(3);
+      state.seeded = true;
+    }
     save();
   }
   document.documentElement.setAttribute('data-theme', state.theme);
@@ -1110,6 +1284,839 @@ const AI = {
     }
   },
 };
+
+/* ==================================================================== AUTH
+   Local accounts with real password hashing (PBKDF2-SHA-256, 150k rounds)
+   + a 6-digit OTP challenge on the registered email / mobile.
+
+   IMPORTANT, AND LABELLED IN THE UI TOO: this build has no server, so an
+   OTP cannot actually be *delivered* by SMS or email. The challenge is
+   generated and verified for real on this device, and the code is shown in
+   a clearly-marked "demo delivery" panel. Wiring a real gateway means
+   POSTing to a backend — see README §11.
+   ==================================================================== */
+const AUTH_KEY = 'smartspend-auth-v1';
+const SESSION_HOURS = 12, SESSION_DAYS = 30;
+const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_MAX_TRIES = 5;
+const OTP_RESEND_MS = 30 * 1000;
+const PBKDF2_ITER = 150000;
+
+const hasCrypto = !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
+const subtle = hasCrypto ? window.crypto.subtle : null;
+const randBytes = (n) => { const b = new Uint8Array(n); if (hasCrypto) crypto.getRandomValues(b); else for (let i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256); return b; };
+const b64 = (bytes) => { let s = ''; const a = new Uint8Array(bytes); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+const unb64 = (s) => { const bin = atob(s); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+const hex = (bytes) => Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, '0')).join('');
+const randToken = () => hex(randBytes(24));
+
+async function pbkdf2(password, saltB64, iterations) {
+  if (!subtle) throw new Error('Web Crypto is unavailable in this browser');
+  const key = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await subtle.deriveBits({ name:'PBKDF2', salt: unb64(saltB64), iterations, hash:'SHA-256' }, key, 256);
+  return b64(bits);
+}
+async function digestHex(text) {
+  if (!subtle) throw new Error('Web Crypto is unavailable in this browser');
+  return hex(await subtle.digest('SHA-256', new TextEncoder().encode(text)));
+}
+
+const normEmail = (v) => String(v || '').trim().toLowerCase();
+const normMobile = (v) => String(v || '').replace(/[^\d+]/g, '').replace(/^\+?91(?=\d{10}$)/, '').replace(/^\+/, '');
+const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(normEmail(v));
+const isMobile = (v) => /^\d{10}$/.test(normMobile(v));
+const maskEmail = (v) => { const e = normEmail(v); const [u, d] = e.split('@'); if (!d) return e; return `${u.slice(0, 1)}${'*'.repeat(Math.max(u.length - 2, 1))}${u.length > 1 ? u.slice(-1) : ''}@${d}`; };
+const maskMobile = (v) => { const m = normMobile(v); return m.length === 10 ? `+91 ${m.slice(0, 2)}****${m.slice(-2)}`.replace('****', `**${m.slice(2, 4)}**`.slice(0, 4)) : `+91 ${m}`; };
+
+function passwordChecks(pw) {
+  const s = String(pw || '');
+  return {
+    length: s.length >= 8,
+    letter: /[A-Za-z]/.test(s),
+    digit: /\d/.test(s),
+    symbol: /[^A-Za-z0-9]/.test(s),
+  };
+}
+function passwordScore(pw) {
+  const c = passwordChecks(pw);
+  const s = String(pw || '');
+  let score = 0;
+  if (c.length) score += 1;
+  if (c.letter && c.digit) score += 1;
+  if (s.length >= 12 && c.symbol) score += 2;
+  else if (s.length >= 10 || c.symbol) score += 1;
+  return Math.min(score, 4);
+}
+
+/* ------------------------------------------------------------------ store */
+const Auth = (() => {
+  let db = { users: [], session: null };
+  let pending = null;   // { kind, target, channel, codeHash, salt, expiresAt, sentAt, attempts, draft, resetFor }
+  let current = null;
+  let lastNotice = '';
+
+  function load() {
+    const raw = Storage.read(AUTH_KEY);
+    db = (raw && Array.isArray(raw.users)) ? raw : { users: [], session: null };
+    return db;
+  }
+  const persist = () => Storage.write(AUTH_KEY, db);
+  const codeHashOf = (code, salt) => digestHex(`${String(code).trim()}:${salt}`);
+
+  function touchSession(user, remember) {
+    const ttl = remember ? SESSION_DAYS * 864e5 : SESSION_HOURS * 36e5;
+    db.session = { userId: user.id, token: randToken(), expiresAt: Date.now() + ttl, remember: !!remember, startedAt: Date.now() };
+    persist();
+  }
+
+  return {
+    init() { load(); },
+
+    users() { return db.users.slice(); },
+    count() { return db.users.length; },
+    current() { return current; },
+    sessionInfo() { return db.session; },
+    notice() { const n = lastNotice; lastNotice = ''; return n; },
+
+    findByIdentifier(identifier) {
+      const raw = String(identifier || '').trim();
+      const email = normEmail(raw), mobile = normMobile(raw);
+      return db.users.find((u) => (u.email && u.email === email) || (u.mobile && u.mobile === mobile)) || null;
+    },
+    findById(id) { return db.users.find((u) => u.id === id) || null; },
+    displayId(user) { return user ? (user.email ? maskEmail(user.email) : maskMobile(user.mobile)) : ''; },
+
+    async signupDraft({ name, email, mobile, channel, password }) {
+      const cleanEmail = email ? normEmail(email) : '';
+      const cleanMobile = mobile ? normMobile(mobile) : '';
+      if (cleanEmail && this.findByIdentifier(cleanEmail)) return { error:'An account with this email already exists. Sign in instead — or reset its password.' };
+      if (cleanMobile && this.findByIdentifier(cleanMobile)) return { error:'An account with this mobile number already exists. Sign in instead — or reset its password.' };
+      const salt = b64(randBytes(16));
+      const hash = await pbkdf2(password, salt, PBKDF2_ITER);
+      return { draft: { name: name.trim(), email: cleanEmail, mobile: cleanMobile, passwordHash: hash, salt, iterations: PBKDF2_ITER, channel, createdAt: new Date().toISOString() } };
+    },
+
+    /* -------- OTP -------- */
+    async sendOtp(kind, target, channel, extra = {}) {
+      const salt = b64(randBytes(9));
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const codeHash = await codeHashOf(code, salt);
+      pending = {
+        kind, target, channel, salt, codeHash, code,
+        expiresAt: Date.now() + OTP_TTL_MS, sentAt: Date.now(), attempts: OTP_MAX_TRIES, ...extra,
+      };
+      return { target, channel, expiresAt: pending.expiresAt };
+    },
+    otp() { return pending; },
+    otpLeftMs() { return pending ? Math.max(pending.expiresAt - Date.now(), 0) : 0; },
+    resendLeftMs() { return pending ? Math.max(OTP_RESEND_MS - (Date.now() - pending.sentAt), 0) : 0; },
+    clearOtp() { pending = null; },
+
+    async verifyOtp(code) {
+      if (!pending) return { error:'No verification in progress. Start again.' };
+      if (Date.now() > pending.expiresAt) return { error:'That code expired. Request a new one.' };
+      if (pending.attempts <= 0) return { error:'Too many wrong codes. Request a new one.' };
+      const candidate = await codeHashOf(String(code || '').replace(/\D/g, ''), pending.salt);
+      if (candidate !== pending.codeHash) {
+        pending.attempts -= 1;
+        return { error:`Wrong code — ${pending.attempts} attempt${pending.attempts === 1 ? '' : 's'} left.` };
+      }
+      return { ok:true, flow: pending };
+    },
+
+    /* -------- account lifecycle -------- */
+    async commitSignup(flow) {
+      const d = flow.draft;
+      const user = {
+        id: 'u_' + randToken().slice(0, 12),
+        name: d.name, email: d.email || null, mobile: d.mobile || null,
+        channel: d.channel, passwordHash: d.passwordHash, salt: d.salt, iterations: d.iterations,
+        createdAt: d.createdAt || new Date().toISOString(),
+        verified: { email: d.channel === 'email', mobile: d.channel === 'mobile' },
+        fails: 0, lockUntil: 0,
+      };
+      db.users.push(user);
+      pending = null;
+      current = user;
+      touchSession(user, true);
+      lastNotice = 'Account created — demo expenses were added so you can explore.';
+      return user;
+    },
+
+    async login(identifier, password, remember) {
+      const user = this.findByIdentifier(identifier);
+      if (!user) return { error:'No account found for that email or mobile number on this device.' };
+      if (user.lockUntil && user.lockUntil > Date.now()) {
+        const s = Math.ceil((user.lockUntil - Date.now()) / 1000);
+        return { error:`Too many failed attempts. Try again in ${s}s.` };
+      }
+      const hash = await pbkdf2(password, user.salt, user.iterations || PBKDF2_ITER);
+      if (hash !== user.passwordHash) {
+        user.fails = (user.fails || 0) + 1;
+        let msg = `Incorrect password — ${Math.max(5 - user.fails, 0)} attempt(s) left.`;
+        if (user.fails >= 5) { user.lockUntil = Date.now() + 60000; user.fails = 0; msg = 'Too many failed attempts. Locked for 60 seconds.'; }
+        persist();
+        return { error: msg };
+      }
+      user.fails = 0; user.lockUntil = 0;
+      user.lastLoginAt = new Date().toISOString();
+      current = user;
+      touchSession(user, remember);
+      return { ok:true, user };
+    },
+
+    logout() {
+      db.session = null; persist();
+      current = null; pending = null; lastNotice = 'Signed out. Your data stays on this device.';
+    },
+
+    restore() {
+      load();
+      const s = db.session;
+      if (!s) return null;
+      if (!s.expiresAt || s.expiresAt < Date.now()) { db.session = null; persist(); return null; }
+      const user = this.findById(s.userId);
+      if (!user) { db.session = null; persist(); return null; }
+      current = user;
+      return user;
+    },
+
+    async changePassword(currentPw, nextPw) {
+      if (!current) return { error:'Not signed in.' };
+      const hash = await pbkdf2(currentPw, current.salt, current.iterations || PBKDF2_ITER);
+      if (hash !== current.passwordHash) return { error:'Your current password is incorrect.' };
+      const salt = b64(randBytes(16));
+      current.passwordHash = await pbkdf2(nextPw, salt, PBKDF2_ITER);
+      current.salt = salt; current.iterations = PBKDF2_ITER;
+      current.passwordChangedAt = new Date().toISOString();
+      persist();
+      return { ok:true };
+    }
+    ,
+
+    async resetPassword(identifier, nextPw) {
+      const user = this.findByIdentifier(identifier);
+      if (!user) return { error:'Account not found.' };
+      const salt = b64(randBytes(16));
+      user.passwordHash = await pbkdf2(nextPw, salt, PBKDF2_ITER);
+      user.salt = salt; user.iterations = PBKDF2_ITER;
+      user.fails = 0; user.lockUntil = 0;
+      user.passwordChangedAt = new Date().toISOString();
+      persist();
+      pending = null;
+      return { ok:true };
+    },
+
+    deleteAccount() {
+      if (!current) return { error:'Not signed in.' };
+      const id = current.id;
+      db.users = db.users.filter((u) => u.id !== id);
+      db.session = null; persist();
+      Storage.remove(dataKey(id));
+      current = null; pending = null;
+      lastNotice = 'Account deleted along with all of its expenses.';
+      return { ok:true };
+    },
+  };
+})();
+
+/* -------------------------------------------------------------------- UI */
+const AuthUI = (() => {
+  const A = {
+    mode: 'login',
+    err: '',
+    info: '',
+    busy: false,
+    draft: null,
+    draftReset: null,
+    otpTarget: '',
+    otpChannel: 'email',
+    otpKind: 'signup',
+    showPw: {},
+    remember: true,
+    identifier: '',
+  };
+  let timer = null;
+
+  const root = () => document.getElementById('authRoot');
+  const maskFor = (channel, target) => (channel === 'email' ? maskEmail(target) : maskMobile(target));
+  const clock = (ms) => { const s = Math.max(Math.ceil(ms / 1000), 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function startTimer() {
+    stopTimer();
+    timer = setInterval(() => {
+      const nodes = document.querySelectorAll('[data-countdown]');
+      if (!nodes.length) { stopTimer(); return; }
+      nodes.forEach((n) => { const t = Number(n.dataset.countdown); n.textContent = t > 0 ? clock(t) : 'now'; });
+      const resend = document.querySelector('[data-resend]');
+      if (resend) {
+        const left = Auth.resendLeftMs();
+        resend.disabled = left > 0;
+        resend.style.opacity = left > 0 ? '.45' : '';
+        const lbl = resend.querySelector('[data-resend-label]');
+        if (lbl) lbl.textContent = left > 0 ? `Resend in ${Math.ceil(left / 1000)}s` : 'Resend code';
+      }
+      if (Auth.otpLeftMs() <= 0 && document.querySelector('[data-otp-expiry]')) {
+        document.querySelectorAll('[data-otp-expiry]').forEach((n) => { n.textContent = 'expired'; });
+      }
+    }, 1000);
+  }
+
+  const brandPanel = () => `
+    <aside class="auth-aside">
+      <a class="brand" href="#/login">
+        <span class="brand-mark">${icon('wallet', 19)}</span>
+        <span><span class="brand-name">SmartSpend <b>AI</b></span>
+        <span class="brand-sub">Personal finance</span></span>
+      </a>
+      <div class="auth-deco" aria-hidden="true">
+        <svg viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="95" stroke="rgba(255,140,50,.10)"/>
+          <circle cx="100" cy="100" r="72" stroke="rgba(255,140,50,.16)" stroke-dasharray="2 8"/>
+          <circle cx="100" cy="100" r="48" stroke="rgba(255,140,50,.22)"/>
+          <g stroke="rgba(255,140,50,.55)" stroke-width="2.4" stroke-linecap="round">
+            <rect x="86" y="95" width="28" height="21" rx="5"/>
+            <path d="M92 95v-6a8 8 0 0 1 16 0v6"/>
+            <circle cx="100" cy="105" r="2.4"/>
+          </g>
+        </svg>
+      </div>
+      <h1>Your money data,<br /><span class="grad-text">locked to you.</span></h1>
+      <p class="lead">Every expense, budget and AI insight in SmartSpend AI belongs to one account.
+        Sign in with your password — and confirm it is really you with a one-time code on your
+        registered email or mobile number.</p>
+      <div class="auth-points">
+        <div class="auth-point"><span class="pi">${icon('lock', 15)}</span>
+          <div><h4>Passwords are hashed, never stored</h4>
+          <p>PBKDF2-SHA-256 · 150,000 rounds · a unique random salt per account.</p></div></div>
+        <div class="auth-point"><span class="pi">${icon('shield-check', 15)}</span>
+          <div><h4>Two steps to get in</h4>
+          <p>Password plus a 6-digit one-time code that expires in 5 minutes.</p></div></div>
+        <div class="auth-point"><span class="pi">${icon('database', 15)}</span>
+          <div><h4>Private by default</h4>
+          <p>Each account's expenses are stored separately in this browser — nothing is uploaded.</p></div></div>
+      </div>
+      <div class="auth-stats">
+        <div><b>₹0</b><span>data sold</span></div>
+        <div><b>0</b><span>trackers</span></div>
+        <div><b>100%</b><span>on-device</span></div>
+      </div>
+    </aside>`;
+
+  const mobileBrand = () => `
+    <div class="auth-brand-mobile">
+      <span class="brand-mark">${icon('wallet', 18)}</span>
+      <span><span class="brand-name">SmartSpend <b>AI</b></span>
+      <span class="brand-sub">Personal finance</span></span>
+    </div>`;
+
+  const errBox = () => (A.err ? `<p class="err" id="auErr" style="margin:0 0 2px">${icon('circle-x', 12)} ${esc(A.err)}</p>` : '');
+  const infoBox = () => (A.info ? `<div class="auth-note" style="border-color:rgba(34,211,238,.28);background:rgba(34,211,238,.07);color:var(--cyan)">${icon('info', 13)}<span>${esc(A.info)}</span></div>` : '');
+
+  /* ---------------------------------------------------------- screens */
+  function loginHTML() {
+    const hasUsers = Auth.count() > 0;
+    return `${mobileBrand()}
+      <span class="auth-eyebrow">${icon('lock', 11)} Secure sign in</span>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in with the email or mobile number you registered.
+        ${hasUsers ? `This browser holds ${Auth.count()} account${Auth.count() === 1 ? '' : 's'}.` : 'No account on this device yet — create one to get started.'}</p>
+      ${A.info ? `<div style="margin-bottom:16px">${infoBox()}</div>` : ''}
+      <form class="auth-form" id="auLoginForm" novalidate>
+        <div class="auth-field">
+          <label class="label" for="au-ident">Email or mobile number</label>
+          <div class="field"><span class="lead">${icon('user', 14)}</span>
+            <input class="input" id="au-ident" autocomplete="username" placeholder="you@example.com or 98765 43210" value="${esc(A.identifier)}" /></div>
+        </div>
+        <div class="auth-field">
+          <label class="label" for="au-pass">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="au-pass" type="password" autocomplete="current-password" placeholder="Your password" />
+            <button type="button" class="pw-eye" data-eye="au-pass" aria-label="Show password">${icon('eye', 15)}</button>
+          </div>
+        </div>
+        ${errBox()}
+        <div class="auth-row">
+          <label class="auth-check"><input type="checkbox" id="au-remember" ${A.remember ? 'checked' : ''} /> Keep me signed in for 30 days</label>
+          <a class="auth-link" data-goto="forgot">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="auLoginBtn">${icon('log-in', 15)} Sign in</button>
+        <div class="auth-note">${icon('shield-check', 13)}<span>Your password is verified locally against its PBKDF2 hash. It is never stored in plain text and never leaves this device.</span></div>
+      </form>
+      <p class="auth-switch">New to SmartSpend AI? <a data-goto="signup">Create an account</a></p>`;
+  }
+
+  function signupHTML() {
+    const d = A.draft || { name:'', email:'', mobile:'', password:'', confirm:'', channel:'email' };
+    const emailOk = isEmail(d.email), mobileOk = isMobile(d.mobile);
+    const channel = d.channel === 'mobile' && mobileOk ? 'mobile' : (emailOk ? 'email' : (mobileOk ? 'mobile' : 'email'));
+    const checks = passwordChecks(d.password);
+    const score = passwordScore(d.password);
+    const label = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'][score];
+    return `${mobileBrand()}
+      <span class="auth-eyebrow">${icon('user-plus', 11)} New account</span>
+      <h2>Create your private workspace</h2>
+      <p class="sub">One account, one person's money data. We will send a 6-digit code to the email or mobile number you register.</p>
+      <form class="auth-form" id="auSignupForm" novalidate>
+        <div class="auth-field">
+          <label class="label" for="au-name">Full name *</label>
+          <input class="input" id="au-name" autocomplete="name" placeholder="Aarav Sharma" value="${esc(d.name)}" maxlength="60" />
+        </div>
+        <div class="auth-field">
+          <label class="label" for="au-email">Email address</label>
+          <div class="field"><span class="lead">${icon('mail', 14)}</span>
+            <input class="input" id="au-email" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(d.email)}" /></div>
+        </div>
+        <div class="auth-field">
+          <label class="label" for="au-mobile">Mobile number</label>
+          <div class="field"><span class="lead">${icon('smartphone', 14)}</span>
+            <input class="input" id="au-mobile" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" value="${esc(d.mobile)}" maxlength="14" /></div>
+        </div>
+        <div class="auth-field">
+          <label class="label">Send the one-time code to *</label>
+          <div class="chip-radio" id="auChannel">
+            <label class="${channel === 'email' ? 'on' : ''} ${emailOk ? '' : 'dis'}" data-channel="email">
+              <input type="radio" name="auChannel" value="email" ${channel === 'email' ? 'checked' : ''} ${emailOk ? '' : 'disabled'} />
+              ${icon('mail', 13)} Email <span class="tick">${icon('check', 12)}</span></label>
+            <label class="${channel === 'mobile' ? 'on' : ''} ${mobileOk ? '' : 'dis'}" data-channel="mobile">
+              <input type="radio" name="auChannel" value="mobile" ${channel === 'mobile' ? 'checked' : ''} ${mobileOk ? '' : 'disabled'} />
+              ${icon('smartphone', 13)} Mobile <span class="tick">${icon('check', 12)}</span></label>
+          </div>
+          <p class="muted" id="auChannelNote" style="font-size:10px;margin-top:6px;${!emailOk && !mobileOk ? '' : 'display:none'}">Add at least one valid email or 10-digit mobile number to receive the code.</p>
+        </div>
+        <div class="auth-field">
+          <label class="label" for="au-pass">Password *</label>
+          <div class="pw-wrap">
+            <input class="input" id="au-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+            <button type="button" class="pw-eye" data-eye="au-pass" aria-label="Show password">${icon('eye', 15)}</button>
+          </div>
+          <div class="pw-meta">
+            <div class="pw-checks">
+              <span class="pw-check ${checks.length ? 'ok' : ''}" data-need="length">${icon(checks.length ? 'check' : 'dot', 10)} 8+ characters</span>
+              <span class="pw-check ${checks.letter && checks.digit ? 'ok' : ''}" data-need="alpha">${icon(checks.letter && checks.digit ? 'check' : 'dot', 10)} letters + numbers</span>
+              <span class="pw-check ${checks.symbol ? 'ok' : ''}" data-need="symbol">${icon(checks.symbol ? 'check' : 'dot', 10)} symbol</span>
+            </div>
+            <span class="strength-label" id="auStrengthLabel">${d.password ? label : ''}</span>
+          </div>
+          <div class="strength" data-score="${d.password ? score : 0}"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="auth-field">
+          <label class="label" for="au-pass2">Confirm password *</label>
+          <div class="pw-wrap">
+            <input class="input" id="au-pass2" type="password" autocomplete="new-password" placeholder="Repeat your password" />
+            <button type="button" class="pw-eye" data-eye="au-pass2" aria-label="Show password">${icon('eye', 15)}</button>
+          </div>
+        </div>
+        ${errBox()}
+        <button class="btn btn-primary btn-block" type="submit" id="auSignupBtn">${icon('send', 15)} Create account &amp; send code</button>
+        <div class="auth-note">${icon('lock', 13)}<span>Your password is hashed with PBKDF2-SHA-256 (150k rounds) before it is stored. Expenses are kept under your account only — nothing is uploaded anywhere.</span></div>
+      </form>
+      <p class="auth-switch">Already have an account? <a data-goto="login">Sign in</a></p>`;
+  }
+
+  function otpHTML() {
+    const o = Auth.otp();
+    const left = Auth.otpLeftMs();
+    const target = maskFor(A.otpChannel, A.otpTarget);
+    const boxes = Array.from({ length: 6 }, (_, i) =>
+      `<input id="au-otp-${i}" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit ${i + 1} of 6" />`).join('');
+    const purpose = A.otpKind === 'reset' ? 'Reset your password' : 'Verify your account';
+    return `${mobileBrand()}
+      <span class="auth-eyebrow">${icon('shield-check', 11)} Step 2 of 2</span>
+      <h2>${purpose}</h2>
+      <p class="sub">Enter the 6-digit code for <b style="color:rgb(var(--ink))">${esc(target)}</b>.
+        It expires in <b style="color:rgb(var(--ink))" data-otp-expiry data-countdown="${left}">${clock(left)}</b>.</p>
+      ${A.info ? `<div style="margin-bottom:14px">${infoBox()}</div>` : ''}
+      <form class="auth-form" id="auOtpForm" novalidate>
+        <div class="otp-grid" id="auOtpGrid">${boxes}</div>
+        ${errBox()}
+        <button class="btn btn-primary btn-block" type="submit" id="auOtpBtn">${icon('check', 15)} Verify &amp; continue</button>
+        <div class="otp-meta">
+          <span>Didn't get it?</span>
+          <button type="button" class="auth-link" data-resend style="border:0;background:none;padding:0">
+            <span data-resend-label>Resend code</span></button>
+        </div>
+        ${o ? `<div class="demo-otp">
+          <span style="color:var(--amber);margin-top:1px">${icon('mailbox', 15)}</span>
+          <div class="grow" style="min-width:0">
+            <p class="eyebrow">Demo delivery · ${esc(A.otpChannel === 'email' ? 'email' : 'SMS')}</p>
+            <p style="margin-top:3px">This file runs with no server, so the code is shown here instead of being sent:</p>
+            <p class="code" id="auOtpCode">${esc(o.code)}</p>
+            <p style="margin-top:4px;font-size:9.5px">A deployed build posts this to your SMS/email gateway — the challenge itself is already real (hashed, expiring, attempt-limited).</p>
+          </div>
+          <button type="button" class="copy-code" data-copy="${esc(o.code)}" aria-label="Copy code">${icon('copy', 13)}</button>
+        </div>` : ''}
+        <div class="auth-note">${icon('info', 13)}<span>The code is stored only as a salted SHA-256 hash, expires after 5 minutes and allows ${OTP_MAX_TRIES} attempts.</span></div>
+      </form>
+      <p class="auth-switch"><a data-goto="${A.otpKind === 'reset' ? 'login' : 'signup'}">← Use different details</a></p>`;
+  }
+
+  function forgotHTML() {
+    return `${mobileBrand()}
+      <span class="auth-eyebrow">${icon('key-round', 11)} Account recovery</span>
+      <h2>Forgot your password?</h2>
+      <p class="sub">Enter the email or mobile number on the account. We will send a one-time code to that registered contact and let you set a new password.</p>
+      ${A.info ? `<div style="margin-bottom:16px">${infoBox()}</div>` : ''}
+      <form class="auth-form" id="auForgotForm" novalidate>
+        <div class="auth-field">
+          <label class="label" for="au-ident">Email or mobile number</label>
+          <div class="field"><span class="lead">${icon('user', 14)}</span>
+            <input class="input" id="au-ident" placeholder="you@example.com or 98765 43210" value="${esc(A.identifier)}" /></div>
+        </div>
+        ${errBox()}
+        <button class="btn btn-primary btn-block" type="submit" id="auForgotBtn">${icon('send', 15)} Send one-time code</button>
+        <div class="auth-note">${icon('shield-check', 13)}<span>Without a code on the registered contact, the account and its data cannot be opened — that is what keeps it private.</span></div>
+      </form>
+      <p class="auth-switch">Remembered it? <a data-goto="login">Back to sign in</a></p>`;
+  }
+
+  function resetHTML() {
+    const pw = (A.draftReset && A.draftReset.password) || '';
+    const checks = passwordChecks(pw);
+    return `${mobileBrand()}
+      <span class="auth-eyebrow">${icon('key-round', 11)} Step 2 of 2</span>
+      <h2>Set a new password</h2>
+      <p class="sub">Verified: <b style="color:rgb(var(--ink))">${esc(maskFor(A.otpChannel, A.otpTarget))}</b>. Choose a new password — you will use it from now on.</p>
+      <form class="auth-form" id="auResetForm" novalidate>
+        <div class="auth-field">
+          <label class="label" for="au-pass">New password *</label>
+          <div class="pw-wrap">
+            <input class="input" id="au-pass" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+            <button type="button" class="pw-eye" data-eye="au-pass" aria-label="Show password">${icon('eye', 15)}</button>
+          </div>
+          <div class="pw-meta"><div class="pw-checks">
+            <span class="pw-check ${checks.length ? 'ok' : ''}">${icon(checks.length ? 'check' : 'dot', 10)} 8+ characters</span>
+            <span class="pw-check ${checks.letter && checks.digit ? 'ok' : ''}">${icon(checks.letter && checks.digit ? 'check' : 'dot', 10)} letters + numbers</span>
+          </div></div>
+        </div>
+        <div class="auth-field">
+          <label class="label" for="au-pass2">Confirm new password *</label>
+          <div class="pw-wrap">
+            <input class="input" id="au-pass2" type="password" autocomplete="new-password" placeholder="Repeat the new password" />
+            <button type="button" class="pw-eye" data-eye="au-pass2" aria-label="Show password">${icon('eye', 15)}</button>
+          </div>
+        </div>
+        ${errBox()}
+        <button class="btn btn-primary btn-block" type="submit" id="auResetBtn">${icon('save', 15)} Save new password</button>
+      </form>
+      <p class="auth-switch"><a data-goto="login">Back to sign in</a></p>`;
+  }
+
+  function shell(inner) {
+    return `<div class="auth">${brandPanel()}
+      <main class="auth-main"><div class="auth-card">${inner}
+        <p class="auth-foot">SmartSpend AI · B.Tech CSE (AI/ML) mini-project<br />Single-file build · accounts and expenses stay in this browser</p>
+      </div></main></div>`;
+  }
+
+  /* ----------------------------------------------------------- render */
+  function render() {
+    const body = A.mode === 'signup' ? signupHTML()
+      : A.mode === 'otp' ? otpHTML()
+      : A.mode === 'forgot' ? forgotHTML()
+      : A.mode === 'reset' ? resetHTML()
+      : loginHTML();
+    root().innerHTML = shell(body);
+    bind();
+    startTimer();
+    const first = root().querySelector(A.mode === 'otp' ? '#au-otp-0' : 'input:not([type=checkbox]):not([disabled])');
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
+  }
+
+  function setErr(msg) { A.err = msg || ''; render(); }
+  function busy(btnId, on, label) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    if (on) {
+      btn.dataset.original = btn.innerHTML;
+      btn.classList.add('loading');
+      btn.innerHTML = `${icon('refresh-cw', 15, 'spin')} ${label || 'Please wait…'}`;
+    } else if (btn.dataset.original) {
+      btn.classList.remove('loading');
+      btn.innerHTML = btn.dataset.original;
+    }
+  }
+
+  /* ------------------------------------------------------------- bind */
+  function bind() {
+    root().querySelectorAll('[data-goto]').forEach((a) => {
+      a.onclick = () => {
+        const g = a.dataset.goto;
+        A.err = ''; A.info = '';
+        if (g === 'signup') { A.draft = A.draft || { name:'', email:'', mobile:'', password:'', confirm:'', channel:'email' }; A.mode = 'signup'; }
+        else if (g === 'forgot') A.mode = 'forgot';
+        else A.mode = 'login';
+        render();
+      };
+    });
+
+    root().querySelectorAll('[data-eye]').forEach((b) => {
+      b.onclick = () => {
+        const input = document.getElementById(b.dataset.eye);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        b.innerHTML = icon(show ? 'eye-off' : 'eye', 15);
+        b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      };
+    });
+
+    root().querySelectorAll('[data-copy]').forEach((b) => {
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy); toast('Code copied'); }
+        catch (e) { toast('Copy blocked by the browser — type the code manually', 'info'); }
+      };
+    });
+
+    const loginForm = document.getElementById('auLoginForm');
+    if (loginForm) {
+      const ident = document.getElementById('au-ident');
+      ident.oninput = () => { A.identifier = ident.value; };
+      const rem = document.getElementById('au-remember');
+      if (rem) rem.onchange = () => { A.remember = rem.checked; };
+      loginForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const id = ident.value.trim(), pw = document.getElementById('au-pass').value;
+        A.identifier = id;
+        if (!id) return setErr('Enter your registered email or mobile number.');
+        if (!pw) return setErr('Enter your password.');
+        if (!hasCrypto) return setErr('This browser blocks Web Crypto, which is required to verify passwords securely. Please open the file in Chrome, Edge, Firefox or Safari.');
+        busy('auLoginBtn', true, 'Verifying…');
+        try {
+          const res = await Auth.login(id, pw, A.remember);
+          if (res.error) { busy('auLoginBtn', false); return setErr(res.error); }
+          busy('auLoginBtn', false);
+          enterApp();
+          toast(`Welcome back, ${res.user.name.split(' ')[0]}`);
+        } catch (err) {
+          busy('auLoginBtn', false);
+          setErr('Could not verify the password on this browser. ' + (err.message || ''));
+        }
+      };
+    }
+
+    const signupForm = document.getElementById('auSignupForm');
+    if (signupForm) {
+      const d = A.draft || (A.draft = { name:'', email:'', mobile:'', password:'', confirm:'', channel:'email' });
+      const nameI = document.getElementById('au-name');
+      const emailI = document.getElementById('au-email');
+      const mobileI = document.getElementById('au-mobile');
+      const passI = document.getElementById('au-pass');
+      const pass2 = document.getElementById('au-pass2');
+      const channelWrap = document.getElementById('auChannel');
+      const strength = root().querySelector('.strength');
+      const strengthLabel = document.getElementById('auStrengthLabel');
+      const paintChecks = () => {
+        const c = passwordChecks(passI.value);
+        root().querySelectorAll('[data-need]').forEach((el) => {
+          const ok = el.dataset.need === 'length' ? c.length : el.dataset.need === 'alpha' ? (c.letter && c.digit) : c.symbol;
+          el.classList.toggle('ok', ok);
+          el.innerHTML = `${icon(ok ? 'check' : 'dot', 10)} ${el.textContent.replace(/^\s*/, '').trim()}`;
+        });
+        const sc = passwordScore(passI.value);
+        if (strength) strength.dataset.score = String(passI.value ? sc : 0);
+        if (strengthLabel) strengthLabel.textContent = passI.value ? ['Too short', 'Weak', 'Fair', 'Good', 'Strong'][sc] : '';
+      };
+      const paintChannels = () => {
+        const emailOk = isEmail(emailI.value), mobileOk = isMobile(mobileI.value);
+        if (d.channel === 'email' && !emailOk && mobileOk) d.channel = 'mobile';
+        if (d.channel === 'mobile' && !mobileOk && emailOk) d.channel = 'email';
+        root().querySelectorAll('#auChannel label').forEach((l) => {
+          const ch = l.dataset.channel;
+          const ok = ch === 'email' ? emailOk : mobileOk;
+          l.classList.toggle('dis', !ok);
+          l.classList.toggle('on', ok && d.channel === ch);
+          const input = l.querySelector('input');
+          input.disabled = !ok;
+          input.checked = ok && d.channel === ch;
+        });
+        const note = document.getElementById('auChannelNote');
+        if (note) note.style.display = (emailOk || mobileOk) ? 'none' : '';
+      };
+      nameI.oninput = () => { d.name = nameI.value; };
+      emailI.oninput = () => { d.email = emailI.value; paintChannels(); };
+      mobileI.oninput = () => { d.mobile = mobileI.value.replace(/[^\d+\s]/g, ''); mobileI.value = d.mobile; paintChannels(); };
+      passI.oninput = () => { d.password = passI.value; paintChecks(); };
+      pass2.oninput = () => { d.confirm = pass2.value; };
+      if (channelWrap) {
+        channelWrap.querySelectorAll('label').forEach((l) => {
+          l.onclick = (ev) => {
+            ev.preventDefault();
+            const ch = l.dataset.channel;
+            if ((ch === 'email' && !isEmail(emailI.value)) || (ch === 'mobile' && !isMobile(mobileI.value))) {
+              setErr(ch === 'email' ? 'Add a valid email address first.' : 'Add a valid 10-digit mobile number first.');
+              return;
+            }
+            d.channel = ch; paintChannels();
+          };
+        });
+      }
+      paintChannels();
+      signupForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const name = nameI.value.trim();
+        const email = normEmail(emailI.value), mobile = normMobile(mobileI.value);
+        const pw = passI.value, pw2 = pass2.value;
+        const hasEmail = !!email, hasMobile = !!mobile;
+        const ch = d.channel === 'mobile' && isMobile(mobile) ? 'mobile' : (isEmail(email) ? 'email' : isMobile(mobile) ? 'mobile' : null);
+        if (name.length < 2) return setErr('Please enter your full name.');
+        if (!hasEmail && !hasMobile) return setErr('Add an email address or a 10-digit mobile number so we can send your one-time code.');
+        if (hasEmail && !isEmail(email)) return setErr('That email address does not look valid.');
+        if (hasMobile && !isMobile(mobile)) return setErr('Enter a valid 10-digit mobile number.');
+        if (!ch) return setErr('Choose whether the code should go to your email or your mobile.');
+        const c = passwordChecks(pw);
+        if (!c.length) return setErr('Password must be at least 8 characters long.');
+        if (!c.letter || !c.digit) return setErr('Password must contain both letters and numbers.');
+        if (pw !== pw2) return setErr('The two passwords do not match.');
+        if (!hasCrypto) return setErr('This browser blocks Web Crypto, which is required to hash your password. Please use a modern browser.');
+        busy('auSignupBtn', true, 'Hashing password…');
+        try {
+          const res = await Auth.signupDraft({ name, email, mobile, channel: ch, password: pw });
+          if (res.error) { busy('auSignupBtn', false); return setErr(res.error); }
+          A.draft = { ...res.draft, password:'', confirm:'' };
+          const target = ch === 'email' ? res.draft.email : res.draft.mobile;
+          await Auth.sendOtp('signup', target, ch, { draft: res.draft });
+          A.otpKind = 'signup'; A.otpChannel = ch; A.otpTarget = target;
+          busy('auSignupBtn', false);
+          A.mode = 'otp'; A.err = ''; render();
+        } catch (err) {
+          busy('auSignupBtn', false);
+          setErr('Could not create the account. ' + (err.message || ''));
+        }
+      };
+    }
+
+    const otpForm = document.getElementById('auOtpForm');
+    if (otpForm) {
+      const inputs = Array.from(root().querySelectorAll('#auOtpGrid input'));
+      const grid = document.getElementById('auOtpGrid');
+      const collect = () => inputs.map((i) => i.value.replace(/\D/g, '')).join('');
+      const focusIdx = (i) => inputs[Math.max(0, Math.min(i, 5))].focus();
+      inputs.forEach((inp, i) => {
+        inp.oninput = () => {
+          inp.value = inp.value.replace(/\D/g, '').slice(-1);
+          inp.classList.toggle('filled', !!inp.value);
+          grid.classList.remove('error');
+          if (inp.value && i < 5) focusIdx(i + 1);
+          if (collect().length === 6) document.getElementById('auOtpBtn').focus();
+        };
+        inp.onkeydown = (ev) => {
+          if (ev.key === 'Backspace' && !inp.value && i > 0) { focusIdx(i - 1); inputs[i - 1].value = ''; inputs[i - 1].classList.remove('filled'); ev.preventDefault(); }
+          if (ev.key === 'ArrowLeft') { focusIdx(i - 1); ev.preventDefault(); }
+          if (ev.key === 'ArrowRight') { focusIdx(i + 1); ev.preventDefault(); }
+        };
+        inp.onpaste = (ev) => {
+          const text = (ev.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (!text) return;
+          ev.preventDefault();
+          text.split('').forEach((ch, k) => { if (inputs[k]) { inputs[k].value = ch; inputs[k].classList.toggle('filled', true); } });
+          focusIdx(Math.min(text.length, 5));
+        };
+      });
+      const resend = root().querySelector('[data-resend]');
+      if (resend) {
+        resend.onclick = async () => {
+          if (Auth.resendLeftMs() > 0) return;
+          await Auth.sendOtp(A.otpKind, A.otpTarget, A.otpChannel, Auth.otp() ? { draft: Auth.otp().draft, resetFor: Auth.otp().resetFor } : {});
+          A.info = 'A new code is on its way — the previous one no longer works.';
+          render();
+        };
+      }
+      otpForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const code = collect();
+        if (code.length !== 6) { grid.classList.add('error'); return setErr('Enter all six digits.'); }
+        busy('auOtpBtn', true, 'Verifying…');
+        const res = await Auth.verifyOtp(code);
+        if (res.error) {
+          busy('auOtpBtn', false);
+          grid.classList.add('error');
+          return setErr(res.error);
+        }
+        busy('auOtpBtn', false);
+        if (A.otpKind === 'reset') {
+          A.draftReset = { identifier: A.otpTarget };
+          A.mode = 'reset'; A.err = ''; A.info = ''; Auth.clearOtp(); render();
+          return;
+        }
+        try {
+          const user = await Auth.commitSignup(res.flow);
+          enterApp({ user });
+        } catch (err) {
+          setErr('Could not finish creating the account. ' + (err.message || ''));
+        }
+      };
+    }
+
+    const forgotForm = document.getElementById('auForgotForm');
+    if (forgotForm) {
+      const ident = document.getElementById('au-ident');
+      ident.oninput = () => { A.identifier = ident.value; };
+      forgotForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const raw = ident.value.trim();
+        A.identifier = raw;
+        if (!raw) return setErr('Enter the email or mobile number on the account.');
+        const user = Auth.findByIdentifier(raw);
+        if (!user) return setErr('No account found for that email or mobile number on this device.');
+        const channel = user.email && (isEmail(raw) || !user.mobile) ? 'email' : 'mobile';
+        const target = channel === 'email' ? user.email : user.mobile;
+        busy('auForgotBtn', true, 'Sending code…');
+        await Auth.sendOtp('reset', target, channel, { resetFor: user.id });
+        busy('auForgotBtn', false);
+        A.otpKind = 'reset'; A.otpChannel = channel; A.otpTarget = target;
+        A.mode = 'otp'; A.err = ''; A.info = ''; render();
+      };
+    }
+
+    const resetForm = document.getElementById('auResetForm');
+    if (resetForm) {
+      const passI = document.getElementById('au-pass');
+      const pass2 = document.getElementById('au-pass2');
+      const paint = () => {
+        const c = passwordChecks(passI.value);
+        const nodes = root().querySelectorAll('.pw-check');
+        if (nodes[0]) nodes[0].classList.toggle('ok', c.length);
+        if (nodes[1]) nodes[1].classList.toggle('ok', c.letter && c.digit);
+      };
+      passI.oninput = paint;
+      resetForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const pw = passI.value, pw2 = pass2.value;
+        const c = passwordChecks(pw);
+        if (!c.length) return setErr('Password must be at least 8 characters long.');
+        if (!c.letter || !c.digit) return setErr('Password must contain both letters and numbers.');
+        if (pw !== pw2) return setErr('The two passwords do not match.');
+        busy('auResetBtn', true, 'Saving…');
+        const res = await Auth.resetPassword(A.draftReset ? A.draftReset.identifier : A.otpTarget, pw);
+        busy('auResetBtn', false);
+        if (res.error) return setErr(res.error);
+        const user = Auth.findByIdentifier(A.draftReset ? A.draftReset.identifier : A.otpTarget);
+        A.identifier = user ? (user.email || user.mobile) : '';
+        A.mode = 'login'; A.info = 'Password updated. Sign in with your new password.'; A.err = '';
+        A.draftReset = null;
+        render();
+        toast('Password updated — sign in with the new one', 'info');
+      };
+    }
+  }
+
+  return {
+    start(mode) {
+      A.mode = mode || 'login';
+      A.err = ''; A.info = '';
+      render();
+    },
+    showLogin(message) {
+      A.mode = 'login'; A.err = ''; A.info = message || ''; A.draft = null; A.draftReset = null;
+      document.body.classList.remove('authed');
+      render();
+    },
+    notice(msg) { A.info = msg || ''; },
+    mode() { return A.mode; },
+  };
+})();
 
 /* ============================================================ UI HELPERS */
 function icon(name, size = 16, cls = '') {
@@ -1969,8 +2976,49 @@ function viewBudget() {
 function viewSettings() {
   const s = buildSummary();
   const p = state.profile;
-  const initials = (p.name || 'S').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const acc = Auth.current() || { name: p.name, email: '', mobile: '', createdAt: new Date().toISOString(), verified: {} };
+  const session = Auth.sessionInfo() || {};
+  const initials = (acc.name || p.name || 'S').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const sessionUntil = session.expiresAt ? new Date(session.expiresAt) : null;
   return `<div class="stack">
+    <div class="card">
+      <div class="row between wrap" style="gap:16px">
+        <div class="row" style="gap:14px;min-width:0">
+          <div class="avatar" style="width:50px;height:50px;border-radius:15px;font-size:15px">${esc(initials)}</div>
+          <div style="min-width:0">
+            <div class="row wrap" style="gap:8px">
+              <p style="font-size:14px;font-weight:600">${esc(acc.name)}</p>
+              <span class="acct-badge ok">${icon('shield-check', 11)} verified</span>
+            </div>
+            <p class="muted" style="font-size:11px;margin-top:3px">${esc(acc.email || acc.mobile || '')} · joined ${fmtDate(String(acc.createdAt).slice(0, 10))}</p>
+          </div>
+        </div>
+        <div class="row wrap" style="gap:8px">
+          <button class="btn btn-ghost btn-sm" data-action="change-password">${icon('key-round', 13)} Change password</button>
+          <button class="btn btn-ghost btn-sm" data-action="sign-out">${icon('log-out', 13)} Sign out</button>
+          <button class="btn btn-danger btn-sm" data-action="delete-account">${icon('trash-2', 13)} Delete account</button>
+        </div>
+      </div>
+      <div class="grid g-3" style="margin-top:16px;gap:10px">
+        <div class="acct-row"><span class="k">${icon('mail', 13)} Email</span>
+          <span class="v">${acc.email ? esc(acc.email) : '<span style="color:rgb(var(--muted));font-weight:400">not added</span>'}</span></div>
+        <div class="acct-row"><span class="k">${icon('smartphone', 13)} Mobile</span>
+          <span class="v">${acc.mobile ? esc(acc.mobile) : '<span style="color:rgb(var(--muted));font-weight:400">not added</span>'}</span></div>
+        <div class="acct-row"><span class="k">${icon('clock', 13)} Session ends</span>
+          <span class="v">${sessionUntil ? `${fmtDate(isoOf(sessionUntil), false)}, ${String(sessionUntil.getHours()).padStart(2, '0')}:${String(sessionUntil.getMinutes()).padStart(2, '0')}` : '—'}</span></div>
+      </div>
+      <div class="grid g-3" style="margin-top:10px;gap:10px">
+        <div class="panel" style="padding:12px">
+          <div class="row" style="gap:7px">${icon('lock', 13)}<p style="font-size:11px;font-weight:600">Password hashing</p></div>
+          <p class="muted" style="font-size:10px;line-height:1.6;margin-top:5px">PBKDF2-SHA-256 · 150,000 rounds · unique salt</p></div>
+        <div class="panel" style="padding:12px">
+          <div class="row" style="gap:7px">${icon('shield-check', 13)}<p style="font-size:11px;font-weight:600">One-time code</p></div>
+          <p class="muted" style="font-size:10px;line-height:1.6;margin-top:5px">6 digits · hashed · 5-minute expiry · ${OTP_MAX_TRIES} attempts</p></div>
+        <div class="panel" style="padding:12px">
+          <div class="row" style="gap:7px">${icon('database', 13)}<p style="font-size:11px;font-weight:600">Data isolation</p></div>
+          <p class="muted" style="font-size:10px;line-height:1.6;margin-top:5px">Only this account can read its ${state.expenses.length} record(s)</p></div>
+      </div>
+    </div>
     <div class="grid g-3">
       <div class="card span-2">
         <div class="sec-title"><span class="sec-ico">${icon('user', 16)}</span> Profile &amp; financial details</div>
@@ -2377,6 +3425,9 @@ function handleAction(action, id) {
       render();
       toast('Conversation cleared', 'info');
       break;
+    case 'sign-out': signOut(); break;
+    case 'change-password': openChangePassword(); break;
+    case 'delete-account': confirmDeleteAccount(); break;
     case 'set-theme': {
       const theme = document.querySelector('[data-action="set-theme"][data-theme]') && event.target.closest('[data-theme]').dataset.theme;
       state.theme = theme === 'light' ? 'light' : 'dark';
@@ -2441,13 +3492,19 @@ function toggleSidebar() {
 function toggleTheme() {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', state.theme);
+  Storage.write(THEME_KEY, state.theme);
   save();
   render();
 }
 
 /* ================================================================= INIT */
 function init() {
-  boot();
+  Auth.init();
+  const storedTheme = Storage.read(THEME_KEY);
+  if (storedTheme === 'light' || storedTheme === 'dark') {
+    state.theme = storedTheme;
+    document.documentElement.setAttribute('data-theme', storedTheme);
+  }
   ui.form.date = todayISO();
   ui.form.category = 'Food';
 
@@ -2468,6 +3525,18 @@ function init() {
     render();
     toast('Data refreshed from local storage', 'info');
   };
+
+  /* Sandbox-proof submission: some embedded previews (sandbox="allow-scripts")
+     block native form submission, which would leave every form dead. Route each
+     submit button through a synthetic submit event instead — one path for all
+     forms, and Enter-to-submit still works in a normal browser. */
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('form button[type="submit"]');
+    if (!btn || btn.disabled) return;
+    ev.preventDefault();
+    const form = btn.form;
+    if (form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }, true);
 
   // global delegated clicks
   document.addEventListener('click', (ev) => {
@@ -2503,6 +3572,7 @@ function init() {
     if (themeBtn) {
       state.theme = themeBtn.dataset.theme;
       document.documentElement.setAttribute('data-theme', state.theme);
+      Storage.write(THEME_KEY, state.theme);
       save(); render();
     }
   });
@@ -2512,19 +3582,155 @@ function init() {
   });
 
   window.addEventListener('hashchange', () => {
+    if (!document.body.classList.contains('authed')) return;   // auth screens own the view
     ui.formErrors = {};
     if (currentPath() !== '/add') ui.form = { name:'', amount:'', category:'Food', date: todayISO(), description:'' };
     render();
     document.getElementById('themeBtn').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 16);
   });
 
-  if (!location.hash) location.hash = '#/dashboard';
-  render();
-  document.getElementById('themeBtn').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 16);
+  // ---- auth gate: a live session opens the app, otherwise show login / sign-up
+  const user = Auth.restore();
+  if (user) {
+    enterApp({ user, silent: true });
+    const notice = Auth.notice();
+    if (notice) setTimeout(() => toast(notice, 'info'), 400);
+  } else {
+    AuthUI.start(Auth.count() ? 'login' : 'login');
+  }
 
   if (!Storage.available) {
-    toast('Storage is blocked in this preview — data will reset on reload. Download the file and open it in a browser for persistence.', 'info');
+    setTimeout(() => toast('Storage is blocked here — accounts and data reset on reload. Download the file and open it in a browser for real persistence.', 'info'), 900);
   }
+
+  // session expiry watchdog
+  setInterval(() => {
+    if (!document.body.classList.contains('authed')) return;
+    const s = Auth.sessionInfo();
+    if (!s || !s.expiresAt || s.expiresAt < Date.now()) signOut('Your session expired. Please sign in again.');
+  }, 60000);
+}
+
+/* ------------------------------------------------------- app entry / exit */
+function enterApp({ user = null, silent = false } = {}) {
+  const account = user || Auth.current();
+  if (!account) { AuthUI.start('login'); return; }
+  loadUserData(account);
+  ui.form = { name:'', amount:'', category:'Food', date: todayISO(), description:'' };
+  ui.formErrors = {};
+  document.body.classList.add('authed');
+  document.getElementById('themeBtn').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 16);
+  renderAccountBox();
+  const hash = (location.hash || '').replace('#', '');
+  if (!hash || !VIEWS[hash]) location.hash = '#/dashboard';
+  render();
+  if (!silent) {
+    const notice = Auth.notice();
+    if (notice) toast(notice, 'info');
+  }
+}
+
+function signOut(message) {
+  Auth.logout();
+  resetState();
+  closeModal();
+  renderAccountBox();
+  document.getElementById('toasts').innerHTML = '';
+  AuthUI.showLogin(message || Auth.notice());
+}
+
+function renderAccountBox() {
+  const host = document.getElementById('accountBox');
+  if (!host) return;
+  const u = Auth.current();
+  if (!u) { host.innerHTML = ''; return; }
+  const initials = (u.name || 'S').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  host.innerHTML = `<div class="account-box">
+    <span class="av">${esc(initials)}</span>
+    <div class="grow" style="min-width:0">
+      <p class="nm">${esc(u.name)}</p>
+      <p class="id">${esc(Auth.displayId(u))}</p>
+    </div>
+    <button class="out" data-action="sign-out" title="Sign out" aria-label="Sign out">${icon('log-out', 13)}</button>
+  </div>`;
+}
+
+/* --------------------------------------------------- account & security */
+function openChangePassword() {
+  openModal({
+    title: 'Change password', subtitle: 'Your expenses stay exactly as they are — only the key changes.', width: '470px',
+    body: `<form id="pwForm" class="stack" style="gap:12px" novalidate>
+      <div><label class="label" for="pw-cur">Current password *</label>
+        <div class="pw-wrap"><input class="input" id="pw-cur" type="password" autocomplete="current-password" placeholder="Your current password" />
+        <button type="button" class="pw-eye" data-eye="pw-cur" aria-label="Show password">${icon('eye', 15)}</button></div></div>
+      <div><label class="label" for="pw-new">New password *</label>
+        <div class="pw-wrap"><input class="input" id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters, letters + numbers" />
+        <button type="button" class="pw-eye" data-eye="pw-new" aria-label="Show password">${icon('eye', 15)}</button></div></div>
+      <div><label class="label" for="pw-new2">Confirm new password *</label>
+        <input class="input" id="pw-new2" type="password" autocomplete="new-password" placeholder="Repeat the new password" /></div>
+      <p class="err" id="pwErr" style="display:none;margin:0"></p>
+    </form>`,
+    footer: `<button class="btn btn-ghost btn-sm" data-close-modal>Cancel</button>
+      <button class="btn btn-primary btn-sm" id="pwSave">${icon('save', 13)} Update password</button>`,
+  });
+  document.querySelectorAll('#modalRoot [data-eye]').forEach((b) => {
+    b.onclick = () => {
+      const input = document.getElementById(b.dataset.eye);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.innerHTML = icon(show ? 'eye-off' : 'eye', 15);
+    };
+  });
+  document.getElementById('pwSave').onclick = async () => {
+    const cur = document.getElementById('pw-cur').value;
+    const next = document.getElementById('pw-new').value;
+    const next2 = document.getElementById('pw-new2').value;
+    const errEl = document.getElementById('pwErr');
+    const fail = (m) => { errEl.style.display = 'block'; errEl.innerHTML = `${icon('circle-x', 12)} ${esc(m)}`; };
+    errEl.style.display = 'none';
+    const c = passwordChecks(next);
+    if (!cur) return fail('Enter your current password.');
+    if (!c.length) return fail('New password must be at least 8 characters.');
+    if (!c.letter || !c.digit) return fail('New password must contain both letters and numbers.');
+    if (next !== next2) return fail('The two new passwords do not match.');
+    const btn = document.getElementById('pwSave');
+    btn.classList.add('loading'); btn.innerHTML = `${icon('refresh-cw', 13, 'spin')} Updating…`;
+    const res = await Auth.changePassword(cur, next);
+    if (res.error) { btn.classList.remove('loading'); btn.innerHTML = `${icon('save', 13)} Update password`; return fail(res.error); }
+    closeModal();
+    toast('Password updated — use the new one next time you sign in');
+  };
+}
+
+function confirmDeleteAccount() {
+  const u = Auth.current();
+  if (!u) return;
+  openModal({
+    title: 'Delete this account?', subtitle: 'Expenses, budget and profile are deleted with it.', width: '480px',
+    body: `<div class="row" style="gap:12px;align-items:flex-start">
+        <span class="cat-ico" style="width:36px;height:36px;background:rgba(239,90,76,.12);color:var(--danger)">${icon('triangle-alert', 17)}</span>
+        <p style="font-size:12px;line-height:1.7;color:rgb(var(--muted))">
+          <b style="color:rgb(var(--ink))">${esc(u.name)}</b> (${esc(Auth.displayId(u))}) and all
+          <b style="color:rgb(var(--ink))">${state.expenses.length} expense record(s)</b> will be permanently removed from this browser.
+          This cannot be undone.</p></div>
+      <div style="margin-top:14px"><label class="label" for="del-pw">Confirm with your password</label>
+        <input class="input" id="del-pw" type="password" placeholder="Your password" autocomplete="current-password" /></div>
+      <p class="err" id="delErr" style="display:none;margin:8px 0 0"></p>`,
+    footer: `<button class="btn btn-ghost btn-sm" data-close-modal>Keep account</button>
+      <button class="btn btn-danger btn-sm" id="delYes">${icon('trash-2', 13)} Delete permanently</button>`,
+  });
+  document.getElementById('delYes').onclick = async () => {
+    const pw = document.getElementById('del-pw').value;
+    const errEl = document.getElementById('delErr');
+    const res = await Auth.login(u.email || u.mobile, pw, false);
+    if (res.error) { errEl.style.display = 'block'; errEl.innerHTML = `${icon('circle-x', 12)} ${esc(res.error)}`; return; }
+    Auth.deleteAccount();
+    resetState();
+    closeModal();
+    renderAccountBox();
+    document.getElementById('toasts').innerHTML = '';
+    AuthUI.showLogin('Account deleted. You can create a new one any time.');
+  };
 }
 
 init();
