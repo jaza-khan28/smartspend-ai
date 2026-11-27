@@ -10,9 +10,15 @@ from those rows, and the AI assistant answers questions using your *actual* reco
 |---|---|
 | **Frontend** | React 18 + Vite + Tailwind CSS + Recharts + Lucide icons |
 | **Backend** | FastAPI (Python 3.10+) with Pydantic validation |
-| **Database** | SQLite (persistent, file-based, zero setup) |
-| **AI** | Built-in rule-based financial engine + optional LLM adapter |
+| **Database** | SQLite — `users`, `user_settings`, `sessions`, `expenses` (every row owned by a user id) |
+| **Auth** | Email + password (scrypt hashing) with server-side bearer-token sessions |
+| **AI** | Built-in rule-based financial engine + optional LLM adapter, always scoped to one user |
 | **Theme** | Premium dark fintech UI (deep black + vibrant orange), light mode included |
+
+> **v2 (multi-user).** Accounts are real: register once, sign in any time, and your expenses,
+> budget and savings goal are stored against your own user id in SQLite — enforced by the API, not
+> by the UI. See **[§12](#12-multi-user-accounts-sessions-and-data-isolation-v2)** for the
+> architecture, the schema and the deployment steps.
 
 ---
 
@@ -189,11 +195,20 @@ The key lives only in the backend environment — the frontend never sees it.
 
 ## 6. API reference
 
+Everything under `/api` except `health`, `meta`, `auth/register` and `auth/login` requires
+`Authorization: Bearer <session token>` and returns `401` without it. All data is scoped to that token's user.
+
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/health`, `/api/meta` | health, categories, active AI engine |
-| GET/PUT | `/api/profile` | read / update name, income, budget, savings target, currency |
-| GET | `/api/expenses` | list with `search`, `category`, `month`, `period`, `sort_by`, `order` |
+| POST | `/api/auth/register` | `{name, email, password, currency}` → `{token, expires_at, user, profile}` |
+| POST | `/api/auth/login` | `{email, password}` → session (404 unknown email, 401 bad password, 429 lockout) |
+| POST | `/api/auth/logout` | delete the current session (the token stops working immediately) |
+| GET | `/api/auth/session` | current user + profile (used to restore the session after a refresh) |
+| POST | `/api/auth/password` | change password (requires the current one) |
+| DELETE | `/api/auth/account` | delete the account, its settings, sessions and expenses |
+| GET | `/api/health`, `/api/meta` | health, categories, active AI engine, auth capabilities |
+| GET/PUT | `/api/profile` | read / update name, income, budget, savings target, currency (one row per user) |
+| GET | `/api/expenses` | this user's rows with `search`, `category`, `month`, `period`, `sort_by`, `order` |
 | POST | `/api/expenses` | create (validated) |
 | GET/PUT/DELETE | `/api/expenses/{id}` | read / update / delete one record |
 | DELETE | `/api/expenses` | delete all |
@@ -205,7 +220,7 @@ The key lives only in the backend environment — the frontend never sees it.
 | GET | `/api/ai/summary` | readable monthly summary |
 | GET | `/api/ai/daily-plan?monthly_budget=` | daily budget planner |
 | POST | `/api/ai/chat` | `{message}` → `{answer, intent, source, suggestions, data}` |
-| POST | `/api/demo/load?months=3&replace=true` | insert demo dataset |
+| POST | `/api/demo/load?months=3&replace=true` | insert demo dataset **for this user** (opt-in) |
 | POST | `/api/data/reset` | delete all expenses |
 
 Interactive docs: **http://localhost:8000/docs**
@@ -266,14 +281,20 @@ toggling the theme, checking empty states and the mobile drawer at 390 px.
 
 ## 9. Limitations & future scope
 
-* **Single local user.** There is no login, so records are not partitioned per user. Adding auth
-  (JWT + a `user_id` column, already isolated behind `fetch_expenses`) is the natural next step.
+* **Email verification is not configured.** Accounts are active immediately (no SMTP gateway), and
+  the UI/API say so instead of showing a fake code. Password reset therefore relies on the user
+  knowing their password — there is currently no "forgot password" flow on the server build (the
+  offline single-file build implements one with a local code).
+* **Sessions, not JWT.** Sessions are opaque random tokens stored (hashed) in SQLite, which makes
+  logout instant and revocation trivial. Multi-instance deployments would need a shared database or
+  sticky sessions instead of SQLite on a single disk.
 * **Rule-based NLP.** Intent detection is keyword-based; unusual phrasings fall back to a helpful
   generic answer. Configure an LLM key to handle arbitrary language.
 * **Currency.** INR is the default and the UI symbol follows the profile setting; conversions between
   currencies are not calculated (amounts are stored as plain numbers).
 * Possible extensions: recurring expenses, receipt upload, savings goals with deadlines, monthly PDF
-  reports, multi-user accounts, cloud sync.
+  reports, refresh-token rotation, real email verification / password reset over SMTP, and a
+  Postgres switch (`DATABASE_URL`) for horizontal scaling.
 
 ---
 
@@ -309,7 +330,7 @@ toggling the theme, checking empty states and the mobile drawer at 390 px.
 
 ---
 
-## 11. Accounts: password login, sign-up and one-time codes
+## 11. Offline build: accounts, sign-up and one-time codes (single-file copy)
 
 The standalone build is now gated behind a real account: nothing in the tracker is visible until you
 sign in. Each account gets its own bucket of expenses, budget and profile, so two people sharing a
@@ -400,3 +421,194 @@ first-run setup (empty by default, budget required, own figures stored, zero exp
 isolation, change password, forgot/reset, delete account, and mobile/tablet layouts.
 Run it together with `tests/test_standalone_playwright.py` (57 checks) for the full app regression —
 **103/103 + 57/57, zero console or page errors**.
+
+---
+
+## 12a. Deploying with a real database (Render / Railway / Fly)
+
+See **`DEPLOY-SERVER.md`** for the full runbook: `render.yaml` blueprint (python + 1 GB disk at
+`/var/data`), `Dockerfile` for Railway/Fly, env-var table, CORS setup for a Vercel frontend, and
+`scripts/smoke_prod.py` — a 30+ check end-to-end verifier you run against the live URL:
+
+```bash
+python3 scripts/smoke_prod.py https://<service>.onrender.com \
+        --origin https://smartspend-ai-orcin.vercel.app
+```
+
+The static single-file build (`deploy/index.html`) has **no** database by design; accounts there live in
+one browser's `localStorage`. Use this server deployment when data must be per-account on the server.
+
+## 12. Zero-start guarantee (v2 · build 2026-11-27-zerostart)
+
+A brand-new account is **always** 0 / 0 / 0 with 0 transactions — in both builds, on any device,
+including a browser that previously ran the old demo build.
+
+- registration writes `monthly_income=0, monthly_budget=0, savings_target=0, onboarded=0` and **no**
+  expense rows (`backend/app/main.py`, `register()`);
+- the standalone build no longer copies the pre-login `smartspend-ai-v1` bucket into an account, and its
+  `DEFAULT_PROFILE` carries no money values;
+- demo data exists only behind explicit buttons (`Onboarding → Demo data`, empty-dashboard
+  “Load demo data”, `Settings`, `POST /api/demo/load`);
+- the empty dashboard shows: *“Welcome to SmartSpend AI! Start by setting up your financial profile
+  and adding your first expense.”*;
+- a deployed build can be identified two ways: the sign-in footer line `build 2026-11-27-zerostart`, or
+  `window.SMARTSPEND_BUILD` in the console.
+
+Guarded by `backend/tests/test_no_demo_seed.py` (7 tests: DB rows on register, isolation, demo opt-in,
+and a static audit that fails if any demo profile literal or legacy-adoption code returns).
+
+Verification scripts: `tests/verify_two_accounts.py` (server, prints raw DB rows) and
+`tests/test_two_accounts_standalone.py` (standalone, with a polluted legacy bucket planted).
+Full write-up: **`FIXES-v3.md`**.
+
+## 12. Multi-user accounts, sessions and data isolation (v2)
+
+The first build was single-user: one `profile` row and one shared `expenses` table, filled with
+defaults (₹22,000 budget, ₹4,000 target, ₹25,000 income). That is why a new visitor saw "someone
+else's" financial data, why logging in again could not work (there was no account at all), and why
+two browsers could never hold separate data. v2 replaces that with a real account system.
+
+### 12.1 Database schema (SQLite)
+
+```sql
+users(id TEXT PRIMARY KEY, email TEXT UNIQUE COLLATE NOCASE, name, password_hash,
+      created_at, updated_at, last_login_at, failed_attempts, locked_until)
+
+user_settings(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+              monthly_income REAL DEFAULT 0, monthly_budget REAL DEFAULT 0,
+              savings_target REAL DEFAULT 0, currency TEXT DEFAULT 'INR',
+              onboarded INTEGER DEFAULT 0, updated_at)
+
+sessions(token_hash TEXT PRIMARY KEY, user_id REFERENCES users(id) ON DELETE CASCADE,
+         created_at, expires_at, last_seen_at, user_agent)
+
+expenses(id INTEGER PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+         name, amount CHECK (amount > 0), category, date, description, created_at, updated_at)
+
+CREATE INDEX idx_expenses_user_date     ON expenses(user_id, date);
+CREATE INDEX idx_expenses_user_category ON expenses(user_id, category);
+```
+
+* **One row per user** in `user_settings` (primary key = `user_id`) — an update can never create a
+  duplicate profile. New accounts start at **0 / 0 / 0** with `onboarded = 0`.
+* `email` is `UNIQUE COLLATE NOCASE`, so `UserA@Gmail.com` and `usera@gmail.com` cannot become two
+  accounts; the API also lowercases on the way in.
+* Every `expenses` row carries `user_id`; `ON DELETE CASCADE` removes the user's expenses, settings
+  and sessions when the account is deleted.
+* **Migration from v1 is non-destructive**: on first boot the old tables are renamed to
+  `legacy_profile` / `legacy_expenses` and left untouched. Nothing is adopted into a new account,
+  so a fresh sign-up still starts from zero.
+
+### 12.2 Authentication
+
+| Concern | Implementation |
+|---|---|
+| Password storage | **scrypt** (`hashlib.scrypt`, N=16384, r=8, p=1) with a 16-byte random salt per user, stored as `scrypt$n$r$p$salt$hash`. Plain text is never stored, logged or returned. |
+| Registration | `POST /api/auth/register` — validates the email, enforces a password policy (8+ chars, letter + number), rejects duplicates with `409`, creates the user + settings row and returns a session. |
+| Login | `POST /api/auth/login` — `404` *"No account found with that email address"* for an unknown email, `401` *"Incorrect password — N attempt(s) left"* for a bad password, `429` after 5 failures (60 s lockout). Email matching is case-insensitive. |
+| Session | 32 random bytes (`secrets.token_urlsafe`); the database stores only its **SHA-256 fingerprint** plus an expiry (30 days, `SMARTSPEND_SESSION_HOURS`). Sent as `Authorization: Bearer <token>` and kept in `localStorage`, so a refresh or a browser restart stays signed in. |
+| Logout | `POST /api/auth/logout` deletes the session row — the old token is rejected with `401` immediately (verified by a test that replays it). |
+| Change password / delete account | `POST /api/auth/password`, `DELETE /api/auth/account` (both require the current password). |
+| Email verification | **Not configured** — there is no SMTP gateway, so no code is generated, displayed or claimed. `GET /api/meta` returns `auth.email_verification: false` and the sign-up screen says so in plain words. Add credentials to `.env.example` and send a token from `register()` if you want it for real. |
+
+### 12.3 Data isolation (enforced server-side)
+
+Every data route depends on `require_user`, which resolves the bearer token to a user row. Queries
+are filtered by `user_id`, and single-row endpoints look the record up **with** the owner id:
+
+```python
+row = conn.execute("SELECT * FROM expenses WHERE id = ? AND user_id = ?", (expense_id, user["id"]))
+```
+
+so another user's id is indistinguishable from a missing one (`404`). Confirmed by tests: user B's
+valid token gets `404` on read, `PUT` and `DELETE` of user A's expense, and the row is still there
+afterwards.
+
+### 12.4 Calculations (no hardcoded numbers)
+
+`build_summary()` derives everything from the signed-in user's rows:
+
+| Value | Formula |
+|---|---|
+| Total expenses | `SUM(amount)` of the user's rows in the selected month (`total_expenses_all` = all-time) |
+| Remaining budget | `monthly_budget − month expenses` |
+| Budget utilisation | `month expenses / monthly_budget × 100` (0 when no budget is set — no division by zero) |
+| Actual savings | `monthly_income − month expenses` (`savings_basis: "income"`); falls back to `budget − expenses` and says so when no income is entered |
+| Savings goal progress | `actual_savings / savings_target × 100`, clamped to 0–100, 0 when no target |
+| Average daily spend | `month expenses / days_elapsed` |
+| Category split | `SUM(amount) GROUP BY category` |
+
+The dashboard, analytics page, budget page and AI assistant all read this same snapshot, so editing
+or deleting an expense updates every screen (and the AI's next answer) at once.
+
+### 12.5 Root causes that were fixed
+
+| Reported symptom | Actual cause | Fix |
+|---|---|---|
+| "Registered, but signing in says no account exists" | The old API had **no accounts at all** — one shared `profile` row. The static standalone build kept accounts only in `localStorage`, so a different browser/deploy/cleared cache had nothing to log in to. | Real `users` table + password login + persistent sessions (this section). |
+| Dashboard shows ₹25,000 / ₹22,000 / ₹10,000 for a new user | Those defaults were written into `profile` on first boot and served to everyone. | Defaults are now `0` and belong to one user; onboarding asks for the real numbers. |
+| Settings edits "don't stick" or reappear as old values | `PUT /api/profile` updated the singleton row; every client shared it, and any page load re-read the same hardcoded defaults. | Per-user `user_settings` row, updated in place, returned by the same endpoint and re-read after every save (`refresh()`), so all components update immediately. |
+| One user seeing another user's expenses | `expenses` had no owner column. | `user_id` FK + `require_user` on every route + ownership in every lookup. |
+| AI quoting the wrong budget | Engine was fed the global profile. | `engine_for(user)` re-reads the caller's settings and rows on every call. |
+
+### 12.6 Automated tests
+
+| Suite | What it proves | Result |
+|---|---|---|
+| `tests/test_multiuser_api.py` (pytest) | registration, duplicate email, hashing, login repeatedly, lockout, session hashing/logout, unauthenticated 401s, settings upsert, zero-safe maths, per-user isolation, demo opt-in, AI scoping, password change + account deletion | **21 passed** |
+| `tests/test_multiuser_playwright.py` | the six scenarios from the brief, driven through the real browser against the live server | **66/66 checks** |
+| `backend/tests/test_functional.py` | API behaviour of the expense/summary endpoints | **8 passed** |
+| `backend/tests/test_ui_playwright.py` | existing UI regression (add/edit/delete, filters, AI chat, settings, theme, mobile) | **20/20** |
+| `tests/test_standalone_playwright.py` + `tests/test_auth_playwright.py` | the offline single-file build (§10/§11) | 57/57 + 103/103 |
+
+Run everything:
+
+```bash
+cd smartspend
+LD_LIBRARY_PATH=/home/user/.libs/usr/lib/x86_64-linux-gnu:/home/user/.libs/lib/x86_64-linux-gnu:/home/user/.libs/usr/lib \
+  python3 -m pytest backend/tests tests/test_multiuser_api.py -q
+./run.sh &                                     # then, in another shell:
+python3 tests/test_multiuser_playwright.py
+```
+
+### 12.7 Deployment (Vercel + a host that can keep a database)
+
+**Vercel cannot host this backend as-is.** Vercel's Python functions are stateless: the filesystem
+is read-only except `/tmp`, so a SQLite file is lost on the next deploy or cold start. Pick one:
+
+**Option A — one service on Render/Railway/Fly (recommended, no CORS, one URL)**
+
+```bash
+# Render: push to GitHub → New + → Blueprint → repo (uses render.yaml)
+# start: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
+# disk:  mount /var/data   →  SMARTSPEND_DB=/var/data/smartspend.db
+```
+
+`render.yaml` in the repo already encodes this (build → vite build → copy to `backend/static`,
+persistent 1 GB disk at `/var/data`, health check `/api/health`). Default branch deploys only work on
+a paid instance because free instances have no disk; Railway/Fly are equivalent (`Procfile` included).
+
+**Option B — Vercel frontend + Render backend (split)**
+
+1. Backend → Render as in Option A, but with
+   `SMARTSPEND_ALLOWED_ORIGINS=https://your-app.vercel.app`.
+2. Frontend → Vercel: project root `frontend`, build `npm run build`, output `dist`
+   (`frontend/vercel.json` already sets the SPA rewrite), and environment variable
+   **`VITE_API_BASE_URL=https://your-backend.onrender.com`** (set it for Production *and* Preview,
+   then redeploy — Vite bakes env vars in at build time).
+3. Nothing else: the API sets CORS from `SMARTSPEND_ALLOWED_ORIGINS`, and the client sends the
+   bearer token. The exact split was tested locally: Vite build served on `:8099` → API on `:8000`,
+   register → onboarding → dashboard → logout → login all pass.
+
+**Environment variables**
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SMARTSPEND_DB` | `backend/smartspend.db` | SQLite file path — **must** point at the mounted disk in production |
+| `SMARTSPEND_SESSION_HOURS` | `720` | Session lifetime |
+| `SMARTSPEND_ALLOWED_ORIGINS` | `*` | Comma-separated CORS allowlist for the API |
+| `VITE_API_BASE_URL` (frontend build) | empty → same origin | Absolute API URL when the frontend is hosted separately |
+| `OPENAI_API_KEY` / `SMARTSPEND_LLM_MODEL` | unset | Optional LLM phrasing; never exposed to the browser |
+
+No secrets are needed for auth: passwords are hashed server-side and no third-party auth provider
+is involved.

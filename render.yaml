@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Render blueprint — FastAPI API + the pre-built React app on one service,
+# with a persistent disk so the SQLite database survives restarts/deploys.
+#
+# Deploy:  push this repo to GitHub → Render → New + → Blueprint → pick repo.
+# Docs:    https://render.com/docs/blueprint-spec
+#
+# IMPORTANT: `backend/static/` is already committed (the built React bundle),
+# so the build step needs no Node.js — only Python.
+#
+# Free plan has NO persistent disk: the database is wiped on every deploy or
+# restart. Use `starter` (or higher) to keep accounts between deploys.
+# ---------------------------------------------------------------------------
+services:
+  - type: web
+    name: smartspend-ai
+    runtime: python
+    plan: starter                      # free = no disk (data resets); starter keeps it
+    region: singapore                  # closest to India; change if you prefer
+    buildCommand: pip install --upgrade pip && pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      # SQLite file lives on the mounted disk, NOT in the ephemeral container.
+      - key: SMARTSPEND_DB
+        value: /var/data/smartspend.db
+      - key: SMARTSPEND_SESSION_HOURS
+        value: "720"                   # 30-day sessions
+      # Your Vercel frontend origin(s), comma separated, no trailing slash.
+      # Leave "*" only while testing; set it to https://smartspend-ai-orcin.vercel.app
+      # Render asks for this value at deploy time (sync: false = not in git).
+      - key: SMARTSPEND_ALLOWED_ORIGINS
+        sync: false
+      # Optional: turns the rule-based assistant into an LLM-backed one.
+      # Without it the app clearly labels answers as rule-based.
+      - key: OPENAI_API_KEY
+        sync: false
+    disk:
+      name: smartspend-data
+      mountPath: /var/data
+      sizeGB: 1

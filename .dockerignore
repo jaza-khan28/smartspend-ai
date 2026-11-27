@@ -1,0 +1,16 @@
+# keep the image small — only backend/ and its built static bundle are needed
+frontend/node_modules
+frontend/src
+frontend/dist
+screenshots
+tests
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.db-wal
+**/*.db-shm
+.git
+.venv
+deploy
+*.zip
+*.md

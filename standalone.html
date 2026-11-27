@@ -603,7 +603,9 @@ Object.assign(ICONS, {"lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\"
    ===================================================================== */
 
 /* ------------------------------------------------------------ storage */
-const LS_KEY = 'smartspend-ai-v1';                 // pre-auth data key (migrated on first sign-in)
+const BUILD = '2026-11-27-zerostart';                     // shown in the auth footer, used to verify deployments
+window.SMARTSPEND_BUILD = BUILD;
+const LS_KEY = 'smartspend-ai-v1';                 // pre-auth data key — never read automatically, kept only so old data is not lost
 const THEME_KEY = 'smartspend-theme';               // last used theme, survives the auth gate
 const dataKey = (uid) => `${LS_KEY}:u:${uid}`;      // one data bucket per account
 
@@ -673,7 +675,7 @@ const NAV = [
 ];
 
 /* --------------------------------------------------------------- state */
-const DEFAULT_PROFILE = { name:'Student', income:null, budget:20000, savingsTarget:5000, currency:'INR' };
+const DEFAULT_PROFILE = { name:'Student', income:null, budget:0, savingsTarget:0, currency:'INR' };
 let state = { uid:null, profile:{ ...DEFAULT_PROFILE }, expenses:[], theme:'dark', seeded:false };
 const ui = {
   search:'', category:'All', period:'all', sort:'date-desc', page:1,
@@ -722,23 +724,14 @@ function loadUserData(user) {
     state.theme = saved.theme || 'dark';
     state.seeded = !!saved.seeded;
   } else {
-    const legacy = Storage.read(LS_KEY);
-    if (legacy && Array.isArray(legacy.expenses) && legacy.expenses.length) {
-      // first account on a device that already used the pre-login build → adopt its records
-      state.expenses = legacy.expenses;
-      state.profile = { ...DEFAULT_PROFILE, ...legacy.profile, name: user.name || (legacy.profile && legacy.profile.name) || DEFAULT_PROFILE.name };
-      state.theme = legacy.theme || 'dark';
-      state.seeded = true;
-      Storage.remove(LS_KEY);
-    } else {
-      // brand-new workspace: nothing is pre-filled, the onboarding step fills it in
-      state.profile = {
-        name: user.name || DEFAULT_PROFILE.name, income: null,
-        budget: 0, savingsTarget: 0, currency: 'INR',
-      };
-      state.expenses = [];
-      state.seeded = false;
-    }
+    // Brand-new account: every field starts at zero. Nothing is adopted from other
+    // accounts, from the pre-login build, or from a demo dataset.
+    state.profile = {
+      name: user.name || DEFAULT_PROFILE.name, income: null,
+      budget: 0, savingsTarget: 0, currency: 'INR',
+    };
+    state.expenses = [];
+    state.seeded = false;
     save();
   }
   document.documentElement.setAttribute('data-theme', state.theme);
@@ -1734,7 +1727,7 @@ const AuthUI = (() => {
       <form class="auth-form" id="auSignupForm" novalidate>
         <div class="auth-field">
           <label class="label" for="au-name">Full name *</label>
-          <input class="input" id="au-name" autocomplete="name" placeholder="Aarav Sharma" value="${esc(d.name)}" maxlength="60" />
+          <input class="input" id="au-name" autocomplete="name" placeholder="Your name" value="${esc(d.name)}" maxlength="60" />
         </div>
         <div class="auth-field">
           <label class="label" for="au-email">Email address</label>
@@ -1897,7 +1890,7 @@ const AuthUI = (() => {
           </div>
           <div>
             <label class="label" for="au-income">Monthly income <span style="text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label>
-            <input class="input" id="au-income" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 25000" value="${esc(d.income)}" />
+            <input class="input" id="au-income" type="number" min="0" step="1" inputmode="numeric" placeholder="Monthly take-home" value="${esc(d.income)}" />
           </div>
           <div>
             <label class="label" for="au-savings">Savings target <span style="text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label>
@@ -1934,7 +1927,7 @@ const AuthUI = (() => {
   function shell(inner) {
     return `<div class="auth">${brandPanel()}
       <main class="auth-main"><div class="auth-card">${inner}
-        <p class="auth-foot">SmartSpend AI · B.Tech CSE (AI/ML) mini-project<br />Single-file build · accounts and expenses stay in this browser</p>
+        <p class="auth-foot">SmartSpend AI · B.Tech CSE (AI/ML) mini-project<br />Single-file build · accounts and expenses stay in this browser<br /><span style="opacity:.55">build 2026-11-27-zerostart</span></p>
       </div></main></div>`;
   }
 
@@ -2574,8 +2567,8 @@ function viewDashboard() {
     ${isEmpty ? `<section class="grid g-3">
       <div class="card span-2" style="display:flex;flex-direction:column">
         <div class="sec-head">
-          <div><div class="sec-title"><span class="sec-ico">${icon('sparkles', 16)}</span> Let's get your tracker going</div>
-          <p class="sec-sub">Two steps are already done — the dashboard fills itself in from here.</p></div>
+          <div><div class="sec-title"><span class="sec-ico">${icon('sparkles', 16)}</span> Welcome to SmartSpend AI!</div>
+          <p class="sec-sub">Start by setting up your financial profile and adding your first expense. Everything below stays at zero until you add it.</p></div>
           <span class="badge b-accent">${icon('flag', 11)} first run</span>
         </div>
         <div class="stack" style="margin-top:16px;gap:10px;flex:1">
@@ -3315,7 +3308,7 @@ function viewSettings() {
             <div><label class="label" for="s-budget">Monthly budget *</label>
               <input class="input" id="s-budget" type="number" min="1" step="1" value="${esc(p.budget)}" /></div>
             <div><label class="label" for="s-income">Monthly income <span style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.7">(optional)</span></label>
-              <input class="input" id="s-income" type="number" min="0" step="1" placeholder="e.g. 25000" value="${p.income != null ? esc(p.income) : ''}" /></div>
+              <input class="input" id="s-income" type="number" min="0" step="1" placeholder="Monthly take-home" value="${p.income != null ? esc(p.income) : ''}" /></div>
             <div><label class="label" for="s-savings">Monthly savings target</label>
               <input class="input" id="s-savings" type="number" min="0" step="1" value="${esc(p.savingsTarget)}" /></div>
             <div><label class="label" for="s-currency">Currency</label>

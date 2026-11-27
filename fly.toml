@@ -1,0 +1,30 @@
+# Fly.io config — `fly launch --no-deploy` then `fly volumes create smartspend_data --size 1`
+# and `fly deploy`. The volume mount keeps the SQLite database across releases.
+app = "smartspend-ai"
+primary_region = "bom"          # Mumbai — closest to the user
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SMARTSPEND_DB = "/data/smartspend.db"
+  SMARTSPEND_SESSION_HOURS = "720"
+  PORT = "8000"
+
+[mounts]
+  source = "smartspend_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "GET"
+    path = "/api/health"
