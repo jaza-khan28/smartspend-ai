@@ -60,7 +60,12 @@ would be lost on every deploy/cold start. Two working options:
 * **A (recommended, one URL):** deploy the whole project to Render/Railway/Fly. `render.yaml` is
   included: it builds the React app into `backend/static`, starts
   `uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend`, mounts a 1 GB disk at
-  `/var/data` and sets `SMARTSPEND_DB=/var/data/smartspend.db`. `Procfile` included for Railway.
+  
+> **SUPERSEDED (28 Nov 2026):** the project now runs on free hosting — Supabase PostgreSQL + a
+> Render **free** service with **no disk**. See `MIGRATION-REPORT.md`, `SUPABASE-SETUP.md` and
+> `DEPLOY-SERVER.md`. The text below is kept as the historical record of that round.
+
+`/var/data` and sets `SMARTSPEND_DB=/var/data/smartspend.db`. `Procfile` included for Railway.
 * **B (Vercel frontend + Render API):** deploy `frontend/` to Vercel with
   `VITE_API_BASE_URL=https://your-api.onrender.com` (and `frontend/vercel.json` is ready), then set
   `SMARTSPEND_ALLOWED_ORIGINS=https://your-app.vercel.app` on the backend. This split was tested

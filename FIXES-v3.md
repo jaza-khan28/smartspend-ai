@@ -240,6 +240,11 @@ Packaged copy re-verified: extract `smartspend-ai-lite.zip` → `cd smartspend/b
 
 A static file cannot have a database. For server-side authentication + a shared database:
 
+
+> **SUPERSEDED (28 Nov 2026):** the project now runs on free hosting — Supabase PostgreSQL + a
+> Render **free** service with **no disk**. See `MIGRATION-REPORT.md`, `SUPABASE-SETUP.md` and
+> `DEPLOY-SERVER.md`. The text below is kept as the historical record of that round.
+
 1. Deploy the backend to a host with a **persistent disk** — Render/Railway/Fly (Vercel serverless is
    read-only except `/tmp`, so SQLite is not durable there).
 2. Env vars: `SMARTSPEND_DB=/var/data/smartspend.db` (path on the mounted disk),

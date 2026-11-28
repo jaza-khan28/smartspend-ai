@@ -1,22 +1,23 @@
 # ---------------------------------------------------------------------------
-# Render blueprint — FastAPI API + the pre-built React app on one service,
-# with a persistent disk so the SQLite database survives restarts/deploys.
+# Render blueprint — FREE tier · FastAPI + Supabase PostgreSQL
 #
-# Deploy:  push this repo to GitHub → Render → New + → Blueprint → pick repo.
-# Docs:    https://render.com/docs/blueprint-spec
+#   cost:       $0  (free web service, no disk, no paid add-ons)
+#   database:   Supabase free PostgreSQL (500 MB) — data lives outside Render,
+#               so it survives deploys, restarts and free-tier spin-downs
+#   frontend:   stays on Vercel (https://smartspend-ai-orcin.vercel.app)
 #
-# IMPORTANT: `backend/static/` is already committed (the built React bundle),
-# so the build step needs no Node.js — only Python.
+# Deploy: push to GitHub → Render → New + → Blueprint → pick this repo →
+#         paste DATABASE_URL when prompted (see SUPABASE-SETUP.md) → Apply.
 #
-# Free plan has NO persistent disk: the database is wiped on every deploy or
-# restart. Use `starter` (or higher) to keep accounts between deploys.
+# NOTE: no `disk:` block on purpose. A Render disk is a paid add-on AND would
+# re-introduce local-file storage, which the free architecture explicitly avoids.
 # ---------------------------------------------------------------------------
 services:
   - type: web
     name: smartspend-ai
     runtime: python
-    plan: starter                      # free = no disk (data resets); starter keeps it
-    region: singapore                  # closest to India; change if you prefer
+    plan: free                          # ← free instance, no paid resources
+    region: singapore                   # closest free region to India
     buildCommand: pip install --upgrade pip && pip install -r backend/requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
     healthCheckPath: /api/health
@@ -24,21 +25,27 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.4"
-      # SQLite file lives on the mounted disk, NOT in the ephemeral container.
-      - key: SMARTSPEND_DB
-        value: /var/data/smartspend.db
-      - key: SMARTSPEND_SESSION_HOURS
-        value: "720"                   # 30-day sessions
-      # Your Vercel frontend origin(s), comma separated, no trailing slash.
-      # Leave "*" only while testing; set it to https://smartspend-ai-orcin.vercel.app
-      # Render asks for this value at deploy time (sync: false = not in git).
-      - key: SMARTSPEND_ALLOWED_ORIGINS
+
+      # Supabase connection string (Project → Settings → Database → Connection
+      # string → URI). Use the **pooler** host on port 6543 (IPv4, pgbouncer).
+      # Stored as a secret in Render — never committed to git.
+      - key: DATABASE_URL
         sync: false
-      # Optional: turns the rule-based assistant into an LLM-backed one.
-      # Without it the app clearly labels answers as rule-based.
+
+      # Your Vercel frontend origin. Comma-separated, no trailing slash.
+      - key: SMARTSPEND_ALLOWED_ORIGINS
+        value: "https://smartspend-ai-orcin.vercel.app"
+
+      # Session lifetime in hours (720 = 30 days).
+      - key: SMARTSPEND_SESSION_HOURS
+        value: "720"
+
+      # Optional. Without it the assistant uses the built-in rule-based engine
+      # and the UI labels answers as rule-based. No paid plan required.
       - key: OPENAI_API_KEY
         sync: false
-    disk:
-      name: smartspend-data
-      mountPath: /var/data
-      sizeGB: 1
+
+      # Belt-and-braces: the app refuses to boot on a hosted platform without
+      # DATABASE_URL (SQLite on ephemeral disk would silently lose data).
+      - key: SMARTSPEND_REQUIRE_POSTGRES
+        value: "1"

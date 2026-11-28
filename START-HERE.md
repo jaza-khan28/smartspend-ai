@@ -1,9 +1,10 @@
 # SmartSpend AI — complete project folder
 
 B.Tech CSE (AI/ML) mini-project · AI-powered expense tracking & savings assistant
-Build `2026-11-27-zerostart` · backend `v2.0.0` · dark theme, black + orange
+Backend `v2.0.0` · **PostgreSQL (Supabase) in production, SQLite for local dev** · dark theme, black + orange
 
-Everything is in this one folder. Three ways to run it, all tested.
+**Free architecture:** Vercel (frontend) + Render free web service (API) + Supabase free PostgreSQL.
+No disk, no paid plan, no subscription. Everything is in this one folder.
 
 ---
 
@@ -11,7 +12,11 @@ Everything is in this one folder. Three ways to run it, all tested.
 
 ```bash
 cd SmartSpend-AI
-./run.sh                     # → http://localhost:8000
+./run.sh                     # → http://localhost:8000  (SQLite fallback, no setup)
+
+# or against your Supabase PostgreSQL:
+export DATABASE_URL="postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:6543/postgres"
+python3 scripts/migrate.py --status && ./run.sh
 ```
 
 Windows: `pip install -r backend/requirements.txt` then
@@ -30,7 +35,8 @@ Accounts and expenses live in that browser's `localStorage`; the sign-in footer 
 
 | Target | How | File to read |
 |---|---|---|
-| Render (API + app + disk) | Push to GitHub → New + → Blueprint | `DEPLOY-SERVER.md` §2, `render.yaml` |
+| **Supabase (free PostgreSQL)** | create project → copy pooler URI | `SUPABASE-SETUP.md` |
+| **Render free (API)** | Push to GitHub → New + → Blueprint | `DEPLOY-SERVER.md` §2, `render.yaml` |
 | Railway / Fly | `Dockerfile` + `railway.json` / `fly.toml` | `DEPLOY-SERVER.md` §4–5 |
 | Vercel (static demo) | upload `deploy/index.html` | `deploy/DEPLOY-FIX.md` |
 | Vercel frontend + Render API | `VITE_API_BASE_URL` env var, rebuild | `DEPLOY-SERVER.md` §3 |
@@ -39,8 +45,11 @@ Verify any deployment (30+ end-to-end checks, deletes its own test accounts):
 
 ```bash
 python3 scripts/smoke_prod.py https://your-service.onrender.com \
-        --origin https://your-frontend.vercel.app
+        --origin https://smartspend-ai-orcin.vercel.app --expect-db postgres
 ```
+
+Migration/report docs: **`SUPABASE-SETUP.md`** (database), **`DEPLOY-SERVER.md`** (hosting),
+**`MIGRATION-REPORT.md`** (what changed, with test evidence).
 
 ---
 
@@ -50,12 +59,16 @@ python3 scripts/smoke_prod.py https://your-service.onrender.com \
 SmartSpend-AI/
 ├── START-HERE.md              ← this file
 ├── README.md                  ← full documentation (12 sections: features, API, tests, limits)
-├── FIXES-v3.md                ← demo-data root cause + the fix + two-account evidence  ← read this
+├── MIGRATION-REPORT.md        ← SQLite → Supabase migration: files changed + test evidence
+├── SUPABASE-SETUP.md          ← exact Supabase steps (free), SQL, verification
+├── FIXES-v3.md                ← demo-data root cause + the fix + two-account evidence
 ├── FIXES-v2.md                ← multi-user auth/isolation rework report
 ├── DEPLOY-SERVER.md           ← Render / Railway / Fly / Vercel runbook + env vars
 ├── backend/
 │   ├── app/                   main.py (all routes), security.py (scrypt + sessions),
-│   │                          db.py (schema), analytics.py, ai_engine.py, seed.py (opt-in only)
+│   │                          db.py (PostgreSQL + SQLite engines), analytics.py,
+│   │                          ai_engine.py, seed.py (opt-in only)
+│   ├── migrations/            001_init.sql — PostgreSQL schema (auto-applied, tracked)
 │   ├── static/                built React app served by FastAPI
 │   ├── tests/                 test_functional.py · test_ui_playwright.py (20) · test_no_demo_seed.py (7)
 │   └── requirements.txt
@@ -94,6 +107,7 @@ previously ran the old demo build:
 | Suite | Result |
 |---|---|
 | `backend/` pytest (functional 8 + no-demo guards 7) | **15 passed** |
+| `backend/tests/test_postgres_parity.py` (real PostgreSQL) | **14 passed** |
 | `tests/test_multiuser_api.py` | **21 passed** |
 | `tests/test_multiuser_playwright.py` (journey) | **66/66** |
 | `backend/tests/test_ui_playwright.py` | **20/20** |

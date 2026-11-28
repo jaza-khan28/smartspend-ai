@@ -424,11 +424,42 @@ Run it together with `tests/test_standalone_playwright.py` (57 checks) for the f
 
 ---
 
+## 12. Database: PostgreSQL (Supabase) + free hosting
+
+The API runs on **PostgreSQL** in production and on **SQLite only for local development/tests**.
+Everything is selected by one variable:
+
+| `DATABASE_URL` | Engine | Used for |
+|---|---|---|
+| set (Supabase pooler URI) | PostgreSQL (psycopg 3) | Render free service, any Docker host |
+| empty | SQLite file (`SMARTSPEND_DB`) | `./run.sh`, `pytest`, offline work |
+
+```bash
+# Supabase (free 500 MB): Project → Settings → Database → Connection string → URI (pooler, port 6543)
+export DATABASE_URL="postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:6543/postgres"
+python3 scripts/migrate.py --status     # connection + schema check
+./run.sh                                # logs: database engine=postgres target=…:***@…
+curl -s localhost:8000/api/health | python3 -m json.tool   # "database": {"engine": "postgres", …}
+```
+
+- **Schema/migrations**: `backend/migrations/*.sql`, applied automatically on boot and tracked in
+  `schema_migrations`. Manual: `python3 scripts/migrate.py` (or `--sql` to paste into Supabase).
+- **Existing data**: `python3 scripts/import_sqlite_to_postgres.py --sqlite backend/smartspend.db
+  --database-url "$DATABASE_URL"` — keeps ids, hashes and timestamps; accounts keep their passwords.
+- **Production safety**: `SMARTSPEND_REQUIRE_POSTGRES=1` (already in `render.yaml`) plus auto-detection of
+  Render/Fly/Railway makes the app **refuse to boot without `DATABASE_URL`**, so ephemeral SQLite can never
+  silently lose accounts in production.
+- **Tests**: `pytest` runs offline on SQLite; the real-Postgres suite is
+  `TEST_DATABASE_URL=… pytest backend/tests/test_postgres_parity.py` (14 tests).
+
+Setup runbook: **`SUPABASE-SETUP.md`** · deployment runbook: **`DEPLOY-SERVER.md`** ·
+migration report + evidence: **`MIGRATION-REPORT.md`**.
+
 ## 12a. Deploying with a real database (Render / Railway / Fly)
 
-See **`DEPLOY-SERVER.md`** for the full runbook: `render.yaml` blueprint (python + 1 GB disk at
-`/var/data`), `Dockerfile` for Railway/Fly, env-var table, CORS setup for a Vercel frontend, and
-`scripts/smoke_prod.py` — a 30+ check end-to-end verifier you run against the live URL:
+See **`DEPLOY-SERVER.md`** for the full runbook: `render.yaml` blueprint (**free** instance, **no disk**,
+PostgreSQL on Supabase), `Dockerfile` for Railway/Fly, env-var table, CORS setup for a Vercel frontend,
+and `scripts/smoke_prod.py` — a 30+ check end-to-end verifier you run against the live URL:
 
 ```bash
 python3 scripts/smoke_prod.py https://<service>.onrender.com \
@@ -571,39 +602,64 @@ LD_LIBRARY_PATH=/home/user/.libs/usr/lib/x86_64-linux-gnu:/home/user/.libs/lib/x
 python3 tests/test_multiuser_playwright.py
 ```
 
-### 12.7 Deployment (Vercel + a host that can keep a database)
+### 12.7 Deployment — free architecture (Vercel + Render free + Supabase free)
 
-**Vercel cannot host this backend as-is.** Vercel's Python functions are stateless: the filesystem
-is read-only except `/tmp`, so a SQLite file is lost on the next deploy or cold start. Pick one:
+Total cost **₹0**: no Render disk, no paid instance, no paid database, no subscription.
+Data lives in **Supabase PostgreSQL**, so nothing depends on a host's filesystem.
 
-**Option A — one service on Render/Railway/Fly (recommended, no CORS, one URL)**
-
-```bash
-# Render: push to GitHub → New + → Blueprint → repo (uses render.yaml)
-# start: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
-# disk:  mount /var/data   →  SMARTSPEND_DB=/var/data/smartspend.db
+```
+Vercel (React, unchanged URL) → Render free web service (FastAPI) → Supabase free PostgreSQL (500 MB)
 ```
 
-`render.yaml` in the repo already encodes this (build → vite build → copy to `backend/static`,
-persistent 1 GB disk at `/var/data`, health check `/api/health`). Default branch deploys only work on
-a paid instance because free instances have no disk; Railway/Fly are equivalent (`Procfile` included).
+**1 · Database — Supabase** (see `SUPABASE-SETUP.md`)
 
-**Option B — Vercel frontend + Render backend (split)**
+```bash
+# Project → Settings → Database → Connection string → URI (POOLER host, port 6543)
+export DATABASE_URL="postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:6543/postgres"
+python3 scripts/migrate.py --status      # creates the schema and prints applied migrations
+```
 
-1. Backend → Render as in Option A, but with
-   `SMARTSPEND_ALLOWED_ORIGINS=https://your-app.vercel.app`.
-2. Frontend → Vercel: project root `frontend`, build `npm run build`, output `dist`
-   (`frontend/vercel.json` already sets the SPA rewrite), and environment variable
-   **`VITE_API_BASE_URL=https://your-backend.onrender.com`** (set it for Production *and* Preview,
-   then redeploy — Vite bakes env vars in at build time).
-3. Nothing else: the API sets CORS from `SMARTSPEND_ALLOWED_ORIGINS`, and the client sends the
-   bearer token. The exact split was tested locally: Vite build served on `:8099` → API on `:8000`,
-   register → onboarding → dashboard → logout → login all pass.
+**2 · Backend — Render free**
+
+```bash
+# Push to GitHub → Render → New + → Blueprint → pick the repo → paste DATABASE_URL when asked
+# start: uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir backend
+# plan:  free        disk: none        health check: /api/health
+```
+
+`render.yaml` already encodes exactly that (`plan: free`, no `disk:` block, `DATABASE_URL` as a secret,
+`SMARTSPEND_ALLOWED_ORIGINS` = your Vercel domain, `SMARTSPEND_REQUIRE_POSTGRES=1`). The app **refuses to
+boot** on Render without `DATABASE_URL`, so a misconfigured deploy fails loudly instead of silently losing
+accounts to ephemeral storage.
+
+**3 · Frontend — Vercel (unchanged URL/design)**
+
+Project root `frontend`, build `npm run build`, output `dist` (`frontend/vercel.json` sets the SPA
+rewrite), environment variable **`VITE_API_BASE_URL=https://<your-service>.onrender.com`** for Production
+*and* Preview, then **rebuild** (Vite bakes env vars in at build time). The client sends the bearer token;
+CORS comes from `SMARTSPEND_ALLOWED_ORIGINS`.
+
+**4 · Verify**
+
+```bash
+curl -s https://<service>.onrender.com/api/health   # "engine":"postgres","durable":true
+python3 scripts/smoke_prod.py https://<service>.onrender.com \
+        --origin https://smartspend-ai-orcin.vercel.app --expect-db postgres
+```
+
+Free-tier notes: Render free spins down after 15 min idle (~30–50 s cold start on the next request) and
+Supabase free pauses a project after 7 idle days — both have documented remedies in
+`DEPLOY-SERVER.md` §7 / `SUPABASE-SETUP.md`.
 
 **Environment variables**
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `DATABASE_URL` | *(empty)* | **PostgreSQL connection string — required in production** (Supabase pooler URI) |
+| `SMARTSPEND_DB` | `backend/smartspend.db` | SQLite path, used **only** when `DATABASE_URL` is empty (local dev/tests) |
+| `SMARTSPEND_SESSION_HOURS` | `720` | Session lifetime |
+| `SMARTSPEND_ALLOWED_ORIGINS` | `*` | Comma-separated CORS allowlist for the API |
+| `VITE_API_BASE_URL` | *(empty)* | Vercel build-time API URL (`https://<service>.onrender.com`) |
 | `SMARTSPEND_DB` | `backend/smartspend.db` | SQLite file path — **must** point at the mounted disk in production |
 | `SMARTSPEND_SESSION_HOURS` | `720` | Session lifetime |
 | `SMARTSPEND_ALLOWED_ORIGINS` | `*` | Comma-separated CORS allowlist for the API |

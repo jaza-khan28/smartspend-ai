@@ -4,14 +4,16 @@
 # committed, so this image needs no Node.js and builds in ~30 s.
 #
 #   docker build -t smartspend-ai .
-#   docker run -p 8000:8000 -v smartspend_data:/var/data smartspend-ai
+#   docker run -p 8000:8000 -e DATABASE_URL="postgresql://…supabase…" smartspend-ai
+#
+# The database is remote (Supabase PostgreSQL) — this image keeps NO user data,
+# so containers are disposable and can be rebuilt/rescheduled freely.
 # ---------------------------------------------------------------------------
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    SMARTSPEND_DB=/var/data/smartspend.db \
     SMARTSPEND_SESSION_HOURS=720 \
     PORT=8000
 
@@ -24,8 +26,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/app ./backend/app
 COPY backend/static ./backend/static
 
-# writable data dir (mount a volume here in production)
-RUN mkdir -p /var/data && useradd -m -u 10001 appuser && chown -R appuser:appuser /app /var/data
+RUN useradd -m -u 10001 appuser && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 8000
